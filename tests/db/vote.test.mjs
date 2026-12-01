@@ -41,7 +41,15 @@ async function voteGame() {
 async function untilVote(couple, code) {
   for (let i = 0; i < 25; i += 1) {
     const g = await game(code);
-    if (g.vote_status === "open") return g;
+    if (g.vote_status === "open") {
+      // la carte du tour du vote n'est jamais l'une des cinq soumises
+      const [{ n }] = await sql(
+        "select count(*)::int as n from public.protocol_game_votes where game_id = $1 and card_id = $2",
+        [g.id, g.current_card_id]
+      );
+      assert.equal(n, 0, "la carte du tour est aussi soumise au vote");
+      return g;
+    }
     if (g.status !== "playing") break;
     await step(couple, code);
   }
