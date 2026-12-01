@@ -332,8 +332,8 @@ export default function AdventScreen({ supabase, profile, couple, onBack }) {
             par jour.
           </h1>
           <p className="intro">
-            Une case s’ouvre chaque matin jusqu’au 24. Pas de triche : celle
-            de demain reste scellée jusqu’à demain.
+            Une case s’ouvre chaque nuit, à minuit, jusqu’au 24. Pas de
+            triche : celle de demain reste scellée jusqu’à demain.
           </p>
         </section>
 
