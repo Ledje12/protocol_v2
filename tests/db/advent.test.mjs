@@ -124,6 +124,13 @@ test("l'ouverture de chacun est gardée séparément, et qui a relevé le défi"
   await rejects(asUser(a, "select * from public.protocol_advent_opens"), /permission denied/);
 });
 
+test("une seule version de set_protocol_advent (sinon l'API refuse l'ouverture)", async () => {
+  const rows = await sql(`select pg_get_function_identity_arguments(p.oid) as args
+                            from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                           where n.nspname = 'public' and p.proname = 'set_protocol_advent'`);
+  assert.deepEqual(rows.map((row) => row.args), ["p_day smallint, p_done boolean, p_variant text"]);
+});
+
 test("un autre couple ne voit pas notre progression", async () => {
   await setToday(5);
   const one = await createCouple();
