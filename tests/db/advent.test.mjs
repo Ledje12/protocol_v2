@@ -154,8 +154,35 @@ test("illustrations : lisibles seulement à partir de leur jour", async () => {
 
   assert.deepEqual(await visible(a), ["jour-01.webp", "jour-02.webp", "jour-03.webp"]);
 
+  // un admin non plus : pendant la saison, il voit ce que voit tout le monde
   await sql("insert into public.protocol_admins (user_id) values ($1)", [a.id]);
+  assert.deepEqual(await visible(a), ["jour-01.webp", "jour-02.webp", "jour-03.webp"]);
+
+  // hors saison, l'aperçu admin revient (préparer l'année suivante)
+  await setToday(0);
   assert.equal((await visible(a)).length, 24);
+});
+
+test("pendant la saison, l'admin ne voit pas les cases à venir", async () => {
+  await setToday(1);
+  const { a } = await createCouple();
+  await sql("insert into public.protocol_admins (user_id) values ($1)", [a.id]);
+
+  const advent = await rpc(a, "get_protocol_advent", { p_preview: true });
+  assert.equal(advent.preview, false);
+  assert.equal(advent.days[0].prompt, "Défi synthétique 1");
+  assert.ok(
+    advent.days.slice(1).every(
+      (d) => !d.unlocked && d.prompt === null && d.soft_prompt === null && d.black_prompt === null
+    )
+  );
+  assert.equal(JSON.stringify(advent).includes("Défi synthétique 2"), false);
+  await rejects(rpc(a, "set_protocol_advent", { p_day: 2 }), /Not yet/);
+
+  // le 24, tout est lisible pour tout le monde ; rien n'a fui avant
+  await setToday(24);
+  const last = await rpc(a, "get_protocol_advent", { p_preview: true });
+  assert.ok(last.days.every((d) => d.unlocked && d.prompt));
 });
 
 test("case 0 : l'invitation s'ouvre avant le 1er décembre", async () => {
