@@ -98,6 +98,32 @@ test("le 3 décembre : cases 1 à 3 ouvertes, la 4 reste scellée", async () => 
   assert.equal(again.days[1].done_variant, null);
 });
 
+test("l'ouverture de chacun est gardée séparément, et qui a relevé le défi", async () => {
+  await setToday(2);
+  const { a, b } = await createCouple();
+
+  await rpc(a, "set_protocol_advent", { p_day: 2 });
+  await rpc(b, "set_protocol_advent", { p_day: 2 });
+  await rpc(b, "set_protocol_advent", { p_day: 2 });
+  await rpc(b, "set_protocol_advent", { p_day: 2, p_done: true, p_variant: "soft" });
+
+  const opens = await sql(
+    "select user_id from public.protocol_advent_opens where day = 2 and user_id in ($1, $2) order by opened_at",
+    [a.id, b.id]
+  );
+  assert.deepEqual(opens.map((row) => row.user_id), [a.id, b.id]);
+
+  const [progress] = await sql(
+    "select opened_by, done_by, done_variant from public.protocol_advent_progress where day = 2 and opened_by = $1",
+    [a.id]
+  );
+  assert.equal(progress.done_by, b.id);
+  assert.equal(progress.done_variant, "soft");
+
+  // rien de tout ça n'est lisible directement depuis l'app
+  await rejects(asUser(a, "select * from public.protocol_advent_opens"), /permission denied/);
+});
+
 test("un autre couple ne voit pas notre progression", async () => {
   await setToday(5);
   const one = await createCouple();

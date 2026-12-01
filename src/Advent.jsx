@@ -173,13 +173,14 @@ export default function AdventScreen({ supabase, profile, couple, onBack }) {
     setImage(await imageReady);
     setOpen({ day: door.day, from });
 
-    // l'aperçu ne fait que lire
-    if (!door.opened && !advent.preview) {
+    // chaque ouverture est signalée (le serveur ne garde que la
+    // première de chaque personne) ; l'aperçu ne fait que lire
+    if (!advent.preview) {
       const { error: rpcError } = await supabase.rpc("set_protocol_advent", {
         p_day: door.day,
       });
 
-      if (!rpcError) {
+      if (!rpcError && !door.opened) {
         reload();
       }
     }
