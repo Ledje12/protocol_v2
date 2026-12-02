@@ -1,4 +1,5 @@
 import { supabase } from "./supabaseClient.js";
+import { watchRpcErrors } from "./rpcErrors.js";
 
 /* =========================================================
    JOURNAL DES ERREURS
@@ -93,6 +94,9 @@ export function reportError(source, error, label = "") {
 }
 
 export function installErrorLog() {
+  // appels au serveur qui échouent sans que l'écran le dise
+  watchRpcErrors(supabase, (fn, error) => reportError("rpc", error, `rpc ${fn}`));
+
   window.addEventListener("error", (event) => {
     reportError("window", event.error || event.message);
   });
