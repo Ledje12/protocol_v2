@@ -21,6 +21,9 @@ const IGNORED = [
   /ResizeObserver loop/i,
   /AbortError|signal is aborted/i,
   /Load failed|Failed to fetch|NetworkError/i,
+  // erreur d'un script d'un autre domaine (SDK Lovense) : le
+  // navigateur en masque tout le détail, rien d'exploitable
+  /^Script error\.?$/i,
 ];
 
 const APP_VERSION =
