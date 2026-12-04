@@ -4309,13 +4309,11 @@ button.envelope-card:disabled .envelope-wax {
   opacity: 1 !important;
 }
 
-.envelope-card.is-breaking .envelope-wax-left,
-.envelope-art.is-opening .envelope-wax-left {
+.envelope-card.is-breaking .envelope-wax-left {
   animation: waxLeft 0.8s ease-in forwards;
 }
 
-.envelope-card.is-breaking .envelope-wax-right,
-.envelope-art.is-opening .envelope-wax-right {
+.envelope-card.is-breaking .envelope-wax-right {
   animation: waxRight 0.8s ease-in forwards;
 }
 
@@ -4338,9 +4336,7 @@ button.envelope-card:disabled .envelope-wax {
 
 @media (prefers-reduced-motion: reduce) {
   .envelope-card.is-breaking .envelope-wax-left,
-  .envelope-card.is-breaking .envelope-wax-right,
-  .envelope-art.is-opening .envelope-wax-left,
-  .envelope-art.is-opening .envelope-wax-right {
+  .envelope-card.is-breaking .envelope-wax-right {
     animation-duration: 0.01s;
   }
 }

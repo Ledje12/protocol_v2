@@ -613,21 +613,23 @@
 
 
 /* ---------------------------------------------------------
-   7. ENVELOPPES : un vrai pli, un rabat, une lettre ivoire
+   7. LE MOT SUR LE MIROIR : rouge à lèvres, buée, lumière chaude
    --------------------------------------------------------- */
 
 .envelope-reveal,
 .envelope-writer {
-  --paper: #f2e9dd;
-  --paper-rgb: 242, 233, 221;
-  --ink: #2a1a1f;
-  --ink-soft: #7d6660;
-  --env: #3d1019;
-  --env-deep: #1d070c;
+  --lipstick: #c8233b;
+  --lipstick-rgb: 200, 35, 59;
+  /* la salle de bain : une lueur ambrée au lieu du noir froid */
+  background:
+    radial-gradient(70% 45% at 80% 8%, rgba(255, 184, 120, 0.16), transparent 70%),
+    radial-gradient(60% 40% at 10% 100%, rgba(var(--c-accent-rgb), 0.12), transparent 70%),
+    #120b0a;
 }
 
-/* deux lettres et une enveloppe peuvent dépasser l'écran : on défile */
-.envelope-reveal {
+/* le miroir et ses boutons peuvent dépasser un petit écran : on défile */
+.envelope-reveal,
+.envelope-writer {
   align-items: flex-start;
   overflow-y: auto;
 }
@@ -637,304 +639,202 @@
   margin: auto 0;
 }
 
-/* --- l'objet enveloppe --- */
-
-.envelope-art {
-  position: relative;
-  display: block;
-  flex: none;
-  width: min(100%, 320px);
-  aspect-ratio: 1.6;
-  /* la place du rabat quand il s'ouvre vers le haut : 52 % de 200 px */
-  margin-top: 104px;
-  perspective: 900px;
+.envelope-reveal h2 em,
+.envelope-writer h2 em {
+  color: var(--c-accent-soft);
 }
 
-.envelope-art-back,
-.envelope-art-front {
+/* l'arche, son cadre doré */
+.mirror {
+  justify-self: center;
+  width: min(100%, 320px);
+  aspect-ratio: 0.84;
+  padding: 6px;
+  border-radius: 50% 50% 30px 30px / 36% 36% 30px 30px;
+  background: linear-gradient(150deg, #f3d9a8, #a77c45 35%, #f0d29b 55%, #7d5a2e);
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(255, 184, 120, 0.12);
+}
+
+.mirror-glass {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50% 50% 25px 25px / 36% 36% 25px 25px;
+  background:
+    radial-gradient(55% 40% at 76% 14%, rgba(255, 205, 150, 0.42), transparent 70%),
+    radial-gradient(45% 32% at 16% 90%, rgba(var(--c-accent-rgb), 0.16), transparent 70%),
+    linear-gradient(165deg, #3d2c27 0%, #1e1412 55%, #130c0b 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(0, 0, 0, 0.55);
+}
+
+/* un reflet en biais sur le verre */
+.mirror-glass::before {
+  content: "";
   position: absolute;
   inset: 0;
-  border-radius: 10px;
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.06) 36%, transparent 44%, transparent 58%, rgba(255, 255, 255, 0.04) 62%, transparent 66%);
+  pointer-events: none;
 }
 
-.envelope-art-back {
-  z-index: 0;
-  background: linear-gradient(165deg, #2b0b12, var(--env-deep));
-  box-shadow:
-    0 26px 60px rgba(0, 0, 0, 0.6),
-    0 0 46px rgba(var(--c-accent-rgb), 0.14);
+/* les mots, tracés au rouge à lèvres */
+.mirror-words,
+.mirror-input {
+  font-family: "Kaushan Script", var(--font-serif);
+  font-size: clamp(25px, 7.4vw, 31px);
+  line-height: 1.22;
+  color: var(--lipstick);
+  text-align: center;
+  text-shadow:
+    0 0 1px rgba(var(--lipstick-rgb), 0.8),
+    0 1px 0 rgba(255, 150, 160, 0.22);
 }
 
-/* la lettre, rangée dedans */
-.envelope-art-paper {
-  position: absolute;
+.mirror-words {
+  position: relative;
+  margin: 0;
+  padding: 22% 11% 10%;
+  overflow-wrap: anywhere;
+  transform: rotate(-4deg);
+}
+
+.mirror-sign {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.78em;
+  opacity: 0.85;
+  transform: translateX(22%) rotate(-2deg);
+}
+
+.mirror-sign::after {
+  content: " ♥";
+}
+
+/* écrire : la zone de saisie posée sur le verre */
+.mirror-input {
+  position: relative;
   z-index: 1;
-  left: 6%;
-  right: 6%;
-  top: 6%;
-  height: 86%;
-  border-radius: 4px;
-  background: linear-gradient(175deg, var(--paper), #e6dacb);
+  width: 100%;
+  height: 100%;
+  padding: 26% 11% 10%;
+  resize: none;
+  border: 0;
+  background: none;
+  outline: none;
+  caret-color: var(--lipstick);
+  transform: rotate(-4deg);
 }
 
-/* la poche avant : les deux plis latéraux et le pli du bas */
-.envelope-art-front {
+.mirror-input::placeholder {
+  color: rgba(var(--lipstick-rgb), 0.42);
+}
+
+.mirror.is-writing:focus-within {
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    0 0 0 2px rgba(var(--c-accent-rgb), 0.5),
+    0 0 60px rgba(255, 184, 120, 0.16);
+}
+
+/* pour écrire, un miroir moins haut : le bouton reste à l'écran */
+.mirror.is-writing,
+.mirror.is-misting {
+  width: min(100%, 290px);
+  aspect-ratio: 1;
+}
+
+.mirror.is-writing .mirror-input {
+  padding-top: 22%;
+}
+
+/* iPhone SE et écrans bas : le miroir se fait plus petit */
+@media (max-height: 700px) {
+  .mirror.is-writing,
+  .mirror.is-misting {
+    width: min(100%, 230px);
+  }
+
+  .mirror.is-writing .mirror-input {
+    font-size: 23px;
+  }
+}
+
+.mirror-count {
+  justify-self: center;
+  margin-top: -6px;
+  color: var(--c-label);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+/* la buée à essuyer */
+.mirror-fog {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 0.7s ease;
+}
+
+.mirror-fog.is-clearing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* après « Laisser le mot » : la buée monte et recouvre tout */
+.mirror.is-misting .mirror-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   z-index: 2;
   background:
-    linear-gradient(to top right, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.07) 50%, transparent calc(50% + 0.5px)) left bottom / 50% 100% no-repeat,
-    linear-gradient(to top left, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.07) 50%, transparent calc(50% + 0.5px)) right bottom / 50% 100% no-repeat,
-    linear-gradient(172deg, #4b1521, var(--env) 60%, #2a0a11);
-  clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
-}
-
-/* le rabat, en haut, qui pivote sur son bord */
-.envelope-art-flap {
-  position: absolute;
-  z-index: 3;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 52%;
-  background: linear-gradient(180deg, #5c1b29, #3a0e18);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: top center;
-  backface-visibility: visible;
-}
-
-/* le sceau, posé sur la pointe du rabat */
-.envelope-art .envelope-wax {
-  position: absolute;
-  z-index: 4;
-  top: 52%;
-  left: 50%;
-  width: 56px;
-  height: 56px;
-  margin: -28px 0 0 -28px;
-}
-
-.envelope-art-address {
-  position: absolute;
-  z-index: 4;
-  left: 0;
-  right: 0;
-  bottom: 6%;
-  display: grid;
-  justify-items: center;
-  gap: 1px;
-  transition: opacity 0.3s ease;
-}
-
-.envelope-art-address em {
-  color: rgba(var(--paper-rgb), 0.92);
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-style: italic;
-}
-
-.envelope-art-address small {
-  color: rgba(var(--paper-rgb), 0.5);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-/* ouverture : le sceau se brise, le rabat bascule, la lettre monte */
-.envelope-art.is-opening .envelope-art-address {
+    radial-gradient(60% 40% at 76% 14%, rgba(255, 220, 180, 0.5), transparent 70%),
+    linear-gradient(180deg, rgba(236, 222, 212, 0.82), rgba(214, 200, 194, 0.92));
   opacity: 0;
+  animation: mirrorMist 1.3s 0.2s ease forwards;
 }
 
-.envelope-art.is-opening .envelope-art-flap {
-  animation: envelopeFlapOpen 0.6s 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+.mirror.is-misting .mirror-words {
+  animation: mirrorBlur 1.3s 0.2s ease forwards;
 }
 
-.envelope-art.is-opening .envelope-art-paper {
-  animation: envelopePaperUp 0.55s 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-}
-
-/* scellement : la lettre descend, le rabat se ferme, le sceau tombe */
-.envelope-art.is-sealing .envelope-art-paper {
-  transform: translateY(-58%);
-  animation: envelopePaperDown 0.55s 0.1s ease-in forwards;
-}
-
-.envelope-art.is-sealing .envelope-art-flap {
-  z-index: 0;
-  transform: rotateX(180deg);
-  animation: envelopeFlapClose 0.55s 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.envelope-art.is-sealing .envelope-wax {
-  opacity: 0;
-  animation: envelopeWaxStamp 0.4s 1.2s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
-}
-
-.envelope-art.is-sealing .envelope-art-address {
-  opacity: 0;
-  animation: envelopeFade 0.4s 1.3s ease forwards;
-}
-
-@keyframes envelopeFlapOpen {
-  0% { z-index: 3; transform: rotateX(0deg); }
-  49% { z-index: 3; }
-  50% { z-index: 0; }
-  100% { z-index: 0; transform: rotateX(180deg); }
-}
-
-@keyframes envelopeFlapClose {
-  0% { z-index: 0; transform: rotateX(180deg); }
-  49% { z-index: 0; }
-  50% { z-index: 3; }
-  100% { z-index: 3; transform: rotateX(0deg); }
-}
-
-@keyframes envelopePaperUp {
-  to { transform: translateY(-58%); }
-}
-
-@keyframes envelopePaperDown {
-  from { transform: translateY(-58%); }
-  to { transform: translateY(0); }
-}
-
-@keyframes envelopeWaxStamp {
-  from { opacity: 0; transform: scale(1.8); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes envelopeFade {
+@keyframes mirrorMist {
   to { opacity: 1; }
 }
 
-/* le bouton qui porte l'enveloppe à ouvrir */
-.envelope-open {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+@keyframes mirrorBlur {
+  to { filter: blur(5px); }
 }
 
-.envelope-open .envelope-tap {
+.mirror-hint {
+  margin: 0;
   color: var(--c-label);
   font-family: var(--font-serif);
-  font-size: 15px;
+  font-size: 17px;
   font-style: italic;
-  transition: opacity 0.2s ease;
+  text-align: center;
 }
 
-.envelope-open:disabled .envelope-tap {
-  opacity: 0;
+.mirror-next {
+  animation: mirrorNext 0.45s ease both;
 }
 
-/* --- la lettre ouverte : papier ivoire, encre --- */
-
-.envelope-letter {
-  position: relative;
-  display: grid;
-  gap: 10px;
-  padding: 22px 22px 20px;
-  border-radius: 5px;
-  background:
-    radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.5), transparent 60%),
-    linear-gradient(175deg, var(--paper), #e4d7c6);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
-  color: var(--ink);
-  transform: rotate(-1deg);
-  animation: envelopeLetterIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-.envelope-letter.is-tilted {
-  transform: rotate(1.2deg);
-}
-
-.envelope-letter-from {
-  color: var(--ink-soft);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.envelope-letter-from em {
-  color: #8c2232;
-  font-family: var(--font-serif);
-  font-size: 16px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.envelope-letter blockquote {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: clamp(21px, 6vw, 25px);
-  font-style: italic;
-  line-height: 1.3;
-}
-
-.envelope-letter-sign {
-  justify-self: end;
-  color: var(--ink-soft);
-  font-family: var(--font-serif);
-  font-size: 18px;
-  font-style: italic;
-}
-
-.envelope-letter-sign::before {
-  content: "— ";
-}
-
-@keyframes envelopeLetterIn {
-  from { opacity: 0; translate: 0 -28px; scale: 0.94; }
-  to { opacity: 1; translate: 0 0; scale: 1; }
-}
-
-/* --- écrire : directement sur la lettre --- */
-
-.envelope-writer .envelope-field textarea {
-  min-height: 168px;
-  padding: 20px 20px 36px;
-  border: 0;
-  border-radius: 5px;
-  background:
-    repeating-linear-gradient(transparent 0 31px, rgba(42, 26, 31, 0.09) 31px 32px) 0 18px / 100% 100% local,
-    linear-gradient(175deg, var(--paper), #e4d7c6);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-  color: var(--ink);
-  font-size: 22px;
-  line-height: 32px;
-  transform: rotate(-0.6deg);
-}
-
-.envelope-writer .envelope-field textarea::placeholder {
-  color: rgba(42, 26, 31, 0.35);
-}
-
-.envelope-writer .envelope-field textarea:focus {
-  box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.5),
-    0 0 0 2px rgba(var(--c-accent-rgb), 0.55);
-}
-
-.envelope-writer .envelope-count {
-  color: var(--ink-soft);
+@keyframes mirrorNext {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .envelope-art-flap,
-  .envelope-art-paper,
-  .envelope-art .envelope-wax,
-  .envelope-art-address,
-  .envelope-letter {
-    animation-duration: 0.01s !important;
-    animation-delay: 0s !important;
+  .mirror.is-misting .mirror-glass::after,
+  .mirror.is-misting .mirror-words,
+  .mirror-next {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
   }
 }
