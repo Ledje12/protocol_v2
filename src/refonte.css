@@ -610,3 +610,231 @@
 .settings-group-title {
   font-size: 26px !important;
 }
+
+
+/* ---------------------------------------------------------
+   7. LE MOT SUR LE MIROIR : rouge à lèvres, buée, lumière chaude
+   --------------------------------------------------------- */
+
+.envelope-reveal,
+.envelope-writer {
+  --lipstick: #c8233b;
+  --lipstick-rgb: 200, 35, 59;
+  /* la salle de bain : une lueur ambrée au lieu du noir froid */
+  background:
+    radial-gradient(70% 45% at 80% 8%, rgba(255, 184, 120, 0.16), transparent 70%),
+    radial-gradient(60% 40% at 10% 100%, rgba(var(--c-accent-rgb), 0.12), transparent 70%),
+    #120b0a;
+}
+
+/* le miroir et ses boutons peuvent dépasser un petit écran : on défile */
+.envelope-reveal,
+.envelope-writer {
+  align-items: flex-start;
+  overflow-y: auto;
+}
+
+.envelope-reveal .private-reader-sheet,
+.envelope-writer .private-reader-sheet {
+  margin: auto 0;
+}
+
+.envelope-reveal h2 em,
+.envelope-writer h2 em {
+  color: var(--c-accent-soft);
+}
+
+/* l'arche, son cadre doré */
+.mirror {
+  justify-self: center;
+  width: min(100%, 320px);
+  aspect-ratio: 0.84;
+  padding: 6px;
+  border-radius: 50% 50% 30px 30px / 36% 36% 30px 30px;
+  background: linear-gradient(150deg, #f3d9a8, #a77c45 35%, #f0d29b 55%, #7d5a2e);
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(255, 184, 120, 0.12);
+}
+
+.mirror-glass {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50% 50% 25px 25px / 36% 36% 25px 25px;
+  background:
+    radial-gradient(55% 40% at 76% 14%, rgba(255, 205, 150, 0.42), transparent 70%),
+    radial-gradient(45% 32% at 16% 90%, rgba(var(--c-accent-rgb), 0.16), transparent 70%),
+    linear-gradient(165deg, #3d2c27 0%, #1e1412 55%, #130c0b 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(0, 0, 0, 0.55);
+}
+
+/* un reflet en biais sur le verre */
+.mirror-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.06) 36%, transparent 44%, transparent 58%, rgba(255, 255, 255, 0.04) 62%, transparent 66%);
+  pointer-events: none;
+}
+
+/* les mots, tracés au rouge à lèvres */
+.mirror-words,
+.mirror-input {
+  font-family: "Kaushan Script", var(--font-serif);
+  font-size: clamp(25px, 7.4vw, 31px);
+  line-height: 1.22;
+  color: var(--lipstick);
+  text-align: center;
+  text-shadow:
+    0 0 1px rgba(var(--lipstick-rgb), 0.8),
+    0 1px 0 rgba(255, 150, 160, 0.22);
+}
+
+.mirror-words {
+  position: relative;
+  margin: 0;
+  padding: 22% 11% 10%;
+  overflow-wrap: anywhere;
+  transform: rotate(-4deg);
+}
+
+.mirror-sign {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.78em;
+  opacity: 0.85;
+  transform: translateX(22%) rotate(-2deg);
+}
+
+.mirror-sign::after {
+  content: " ♥";
+}
+
+/* écrire : la zone de saisie posée sur le verre */
+.mirror-input {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 26% 11% 10%;
+  resize: none;
+  border: 0;
+  background: none;
+  outline: none;
+  caret-color: var(--lipstick);
+  transform: rotate(-4deg);
+}
+
+.mirror-input::placeholder {
+  color: rgba(var(--lipstick-rgb), 0.42);
+}
+
+.mirror.is-writing:focus-within {
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    0 0 0 2px rgba(var(--c-accent-rgb), 0.5),
+    0 0 60px rgba(255, 184, 120, 0.16);
+}
+
+/* pour écrire, un miroir moins haut : le bouton reste à l'écran */
+.mirror.is-writing,
+.mirror.is-misting {
+  width: min(100%, 290px);
+  aspect-ratio: 1;
+}
+
+.mirror.is-writing .mirror-input {
+  padding-top: 22%;
+}
+
+/* iPhone SE et écrans bas : le miroir se fait plus petit */
+@media (max-height: 700px) {
+  .mirror.is-writing,
+  .mirror.is-misting {
+    width: min(100%, 230px);
+  }
+
+  .mirror.is-writing .mirror-input {
+    font-size: 23px;
+  }
+}
+
+.mirror-count {
+  justify-self: center;
+  margin-top: -6px;
+  color: var(--c-label);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+/* la buée à essuyer */
+.mirror-fog {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 0.7s ease;
+}
+
+.mirror-fog.is-clearing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* après « Laisser le mot » : la buée monte et recouvre tout */
+.mirror.is-misting .mirror-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(60% 40% at 76% 14%, rgba(255, 220, 180, 0.5), transparent 70%),
+    linear-gradient(180deg, rgba(236, 222, 212, 0.82), rgba(214, 200, 194, 0.92));
+  opacity: 0;
+  animation: mirrorMist 1.3s 0.2s ease forwards;
+}
+
+.mirror.is-misting .mirror-words {
+  animation: mirrorBlur 1.3s 0.2s ease forwards;
+}
+
+@keyframes mirrorMist {
+  to { opacity: 1; }
+}
+
+@keyframes mirrorBlur {
+  to { filter: blur(5px); }
+}
+
+.mirror-hint {
+  margin: 0;
+  color: var(--c-label);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-style: italic;
+  text-align: center;
+}
+
+.mirror-next {
+  animation: mirrorNext 0.45s ease both;
+}
+
+@keyframes mirrorNext {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirror.is-misting .mirror-glass::after,
+  .mirror.is-misting .mirror-words,
+  .mirror-next {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}

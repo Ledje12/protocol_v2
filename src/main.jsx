@@ -8,6 +8,7 @@ import { installErrorLog } from "./errorLog.js";
 import OfflineBanner from "./OfflineBanner.jsx";
 import "@fontsource-variable/bodoni-moda/opsz.css"; // sérif de l'app, hébergée avec elle
 import "@fontsource-variable/bodoni-moda/opsz-italic.css";
+import "@fontsource/kaushan-script/400.css"; // écriture au rouge à lèvres (le mot sur le miroir)
 import "./tokens.css"; // passe 2 : couleurs et polices (source unique)
 import "./index.css";
 import "./identity.css"; // passe 2 : identité visuelle

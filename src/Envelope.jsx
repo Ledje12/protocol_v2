@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { getGameSession } from "./gameSession.js";
+import { Mirror, MirrorFog, MirrorWords } from "./Mirror.jsx";
 
-/* L'enveloppe.
+/* L'enveloppe (à l'écran : le mot sur le miroir).
    Vers 60 % de la partie, chacun écrit en secret une phrase pour
-   la fin de soirée, ou passe. Elle est scellée côté serveur et ne
+   la fin de soirée, au rouge à lèvres sur un miroir, ou passe. La
+   buée la recouvre ; à la fin, on l'essuie du doigt. Elle est scellée côté serveur et ne
    s'ouvre qu'à la fin normale de la partie (EnvelopeReveal).
    Un seul téléphone : chacun écrit à son tour, derrière un écran
    « passe le téléphone ». */
@@ -26,6 +28,8 @@ export function EnvelopeWriter({ supabase, code, game, singleDevice, names }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // la lettre glisse dans l'enveloppe, qui se ferme sous le sceau
+  const [sealing, setSealing] = useState(false);
 
   const due =
     game?.status === "playing" &&
@@ -103,6 +107,12 @@ export function EnvelopeWriter({ supabase, code, game, singleDevice, names }) {
       return;
     }
 
+    if (text) {
+      setSealing(true);
+      await new Promise((resolve) => window.setTimeout(resolve, 1700));
+      setSealing(false);
+    }
+
     setMessage("");
     setReady(!singleDevice);
     setPending((list) => list.slice(1));
@@ -116,9 +126,16 @@ export function EnvelopeWriter({ supabase, code, game, singleDevice, names }) {
         aria-modal="true"
         aria-label="L’enveloppe"
       >
-        <p className="kicker">L’ENVELOPPE</p>
+        <p className="kicker">LE MIROIR</p>
 
-        {!ready ? (
+        {sealing ? (
+          <>
+            <h2>La buée le garde jusqu’à la fin.</h2>
+            <Mirror className="is-misting">
+              <MirrorWords text={message} />
+            </Mirror>
+          </>
+        ) : !ready ? (
           <>
             <h2>
               <em>{names[current]}</em>, prends le téléphone.
@@ -128,32 +145,34 @@ export function EnvelopeWriter({ supabase, code, game, singleDevice, names }) {
               pour {names[current]}.
             </p>
             <button type="button" className="primary" onClick={() => setReady(true)}>
-              <span>Ouvrir mon enveloppe</span>
+              <span>Écrire mon mot</span>
               <span aria-hidden="true">→</span>
             </button>
           </>
         ) : (
           <>
-            <h2>Ce que tu veux pour la fin de soirée.</h2>
+            <h2>
+              Un mot pour <em>{names[other]}</em>, sur le miroir.
+            </h2>
             <p className="private-reader-note">
-              Une phrase, pour {names[other]}. Elle reste scellée
-              jusqu’à la dernière carte, puis vous ouvrez les
-              enveloppes ensemble.
+              Ce que tu veux pour la fin de soirée. La buée le cache
+              jusqu’à la dernière carte, puis vous l’essuyez ensemble.
             </p>
 
-            <label className="envelope-field">
+            <Mirror className="is-writing">
               <textarea
-                aria-label="Ton enveloppe"
+                className="mirror-input"
+                aria-label={`Ton mot pour ${names[other]}`}
                 value={message}
                 maxLength={MAX_LENGTH}
-                rows={3}
+                rows={4}
                 placeholder="J’ai envie que…"
                 onChange={(event) => setMessage(event.target.value)}
               />
-              <span className="envelope-count" aria-hidden="true">
-                {message.length} / {MAX_LENGTH}
-              </span>
-            </label>
+            </Mirror>
+            <span className="mirror-count" aria-hidden="true">
+              {message.length} / {MAX_LENGTH}
+            </span>
 
             {error && <p className="envelope-error">{error}</p>}
 
@@ -163,7 +182,7 @@ export function EnvelopeWriter({ supabase, code, game, singleDevice, names }) {
               disabled={busy || !message.trim()}
               onClick={() => seal(message)}
             >
-              <span>{busy ? "Un instant…" : "Sceller l’enveloppe"}</span>
+              <span>{busy ? "Un instant…" : "Laisser le mot"}</span>
               <span aria-hidden="true">✦</span>
             </button>
 
@@ -187,8 +206,8 @@ export function EnvelopeWriter({ supabase, code, game, singleDevice, names }) {
   );
 }
 
-/* Fin de partie : ouverture des enveloppes, l'une après l'autre,
-   avant l'écran de fin. Rien si personne n'a écrit. */
+/* Fin de partie : les mots sur le miroir, l'un après l'autre, à
+   essuyer du doigt, avant l'écran de fin. Rien si personne n'a écrit. */
 
 const seenKey = (game) =>
   `protocol-envelopes-seen-${game.id}-${game.finished_at || ""}`;
@@ -205,8 +224,8 @@ export function EnvelopeReveal({ supabase, code, game }) {
   const [envelopes, setEnvelopes] = useState(null);
   const [opened, setOpened] = useState(0);
   const [closed, setClosed] = useState(() => wasSeen(game));
-  // sceau de cire en train de se briser (index de l'enveloppe)
-  const [breaking, setBreaking] = useState(null);
+  // la buée du miroir en cours est essuyée
+  const [cleared, setCleared] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -253,9 +272,23 @@ export function EnvelopeReveal({ supabase, code, game }) {
     setClosed(true);
   };
 
-  const allOpen = opened >= envelopes.length;
   const { playerNumber, singleDevice } = getGameSession(code);
   const mine = (envelope) => !singleDevice && envelope.player_no === playerNumber;
+
+  const current = envelopes[opened];
+  const isLast = opened >= envelopes.length - 1;
+  const recipient = (envelope) =>
+    envelope.player_no === 1 ? game.player_2_name : game.player_1_name;
+
+  const next = () => {
+    if (isLast) {
+      close();
+      return;
+    }
+
+    setOpened(opened + 1);
+    setCleared(false);
+  };
 
   return createPortal(
     <div className="private-reader envelope-reveal">
@@ -263,58 +296,34 @@ export function EnvelopeReveal({ supabase, code, game }) {
         className="private-reader-sheet"
         role="dialog"
         aria-modal="true"
-        aria-label="Les enveloppes"
+        aria-label="Les mots sur le miroir"
       >
-        <p className="kicker">LES ENVELOPPES</p>
+        <p className="kicker">
+          LE MIROIR
+          {envelopes.length > 1 && ` · ${opened + 1} / ${envelopes.length}`}
+        </p>
         <h2>
-          {envelopes.length === 1
-            ? "Une seule enveloppe ce soir."
-            : "Deux enveloppes vous attendent."}
+          {mine(current) ? (
+            <>Ton mot, pour <em>{recipient(current)}</em>.</>
+          ) : singleDevice ? (
+            <>Le mot de <em>{current.name}</em>.</>
+          ) : (
+            <><em>{current.name}</em> t’a laissé un mot.</>
+          )}
         </h2>
 
-        <div className="envelope-list">
-          {envelopes.map((envelope, index) =>
-            index < opened ? (
-              <article key={envelope.player_no} className="envelope-card is-open">
-                <span className="envelope-from">
-                  {mine(envelope) ? "Ce que tu as écrit" : <>De <em>{envelope.name}</em>, pour toi</>}
-                </span>
-                <blockquote>{envelope.message}</blockquote>
-              </article>
-            ) : (
-              <button
-                key={envelope.player_no}
-                type="button"
-                className={breaking === index ? "envelope-card is-breaking" : "envelope-card"}
-                disabled={index !== opened || breaking !== null}
-                onClick={() => {
-                  setBreaking(index);
-                  window.setTimeout(() => {
-                    setOpened(index + 1);
-                    setBreaking(null);
-                  }, 820);
-                }}
-              >
-                <span className="envelope-wax" aria-hidden="true">
-                  <i className="envelope-wax-left" />
-                  <i className="envelope-wax-right" />
-                </span>
-                <span className="envelope-from">
-                  {mine(envelope) ? "Ton enveloppe" : <>Enveloppe de <em>{envelope.name}</em></>}
-                </span>
-                {index === opened && (
-                  <span className="envelope-tap">Toucher pour ouvrir</span>
-                )}
-              </button>
-            )
-          )}
-        </div>
+        <Mirror key={current.player_no}>
+          <MirrorWords text={current.message} signature={current.name} />
+          {!cleared && <MirrorFog onClear={() => setCleared(true)} />}
+        </Mirror>
 
-        {allOpen && (
-          <button type="button" className="primary" onClick={close}>
-            <span>Fin de partie</span>
+        {cleared ? (
+          <button type="button" className="primary mirror-next" onClick={next}>
+            <span>{isLast ? "Fin de partie" : "Le mot suivant"}</span>
             <span aria-hidden="true">→</span>
           </button>
+        ) : (
+          <p className="mirror-hint">Essuie la buée du doigt.</p>
         )}
       </section>
     </div>,
