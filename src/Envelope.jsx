@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { getGameSession } from "./gameSession.js";
@@ -16,6 +16,31 @@ const MAX_LENGTH = 140;
 const envelopeTurn = (targetTurns) =>
   Math.floor((targetTurns || 20) * 0.6) + 1;
 
+/* L'objet enveloppe : dos, lettre, poche avant, rabat et sceau de cire.
+   state : "closed" (fermée, sceau entier), "opening" (le sceau se brise,
+   le rabat s'ouvre, la lettre monte) ou "sealing" (la lettre descend,
+   le rabat se ferme, le sceau tombe dessus). */
+function EnvelopeArt({ state = "closed", to, from }) {
+  return (
+    <span className={`envelope-art is-${state}`} aria-hidden="true">
+      <span className="envelope-art-back" />
+      <span className="envelope-art-paper" />
+      <span className="envelope-art-front" />
+      <span className="envelope-art-flap" />
+      <span className="envelope-wax">
+        <i className="envelope-wax-left" />
+        <i className="envelope-wax-right" />
+      </span>
+      {(to || from) && (
+        <span className="envelope-art-address">
+          {to && <em>{to}</em>}
+          {from && <small>{from}</small>}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function EnvelopeWriter({ supabase, code, game, singleDevice, names }) {
   // joueurs qui doivent encore écrire, dans l'ordre
   const [pending, setPending] = useState([]);
@@ -26,6 +51,8 @@ export function EnvelopeWriter({ supabase, code, game, singleDevice, names }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // la lettre glisse dans l'enveloppe, qui se ferme sous le sceau
+  const [sealing, setSealing] = useState(false);
 
   const due =
     game?.status === "playing" &&
@@ -103,6 +130,12 @@ export function EnvelopeWriter({ supabase, code, game, singleDevice, names }) {
       return;
     }
 
+    if (text) {
+      setSealing(true);
+      await new Promise((resolve) => window.setTimeout(resolve, 1700));
+      setSealing(false);
+    }
+
     setMessage("");
     setReady(!singleDevice);
     setPending((list) => list.slice(1));
@@ -118,7 +151,12 @@ export function EnvelopeWriter({ supabase, code, game, singleDevice, names }) {
       >
         <p className="kicker">L’ENVELOPPE</p>
 
-        {!ready ? (
+        {sealing ? (
+          <>
+            <h2>Scellée jusqu’à la fin.</h2>
+            <EnvelopeArt state="sealing" to={`Pour ${names[other]}`} />
+          </>
+        ) : !ready ? (
           <>
             <h2>
               <em>{names[current]}</em>, prends le téléphone.
@@ -207,6 +245,20 @@ export function EnvelopeReveal({ supabase, code, game }) {
   const [closed, setClosed] = useState(() => wasSeen(game));
   // sceau de cire en train de se briser (index de l'enveloppe)
   const [breaking, setBreaking] = useState(null);
+  // l'enveloppe suivante, ramenée à l'écran une fois la lettre posée
+  const nextRef = useRef(null);
+
+  useEffect(() => {
+    if (opened === 0) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      nextRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }, 900);
+
+    return () => window.clearTimeout(timer);
+  }, [opened]);
 
   useEffect(() => {
     let active = true;
@@ -257,6 +309,10 @@ export function EnvelopeReveal({ supabase, code, game }) {
   const { playerNumber, singleDevice } = getGameSession(code);
   const mine = (envelope) => !singleDevice && envelope.player_no === playerNumber;
 
+  const current = envelopes[opened];
+  const letterFrom = (envelope) =>
+    mine(envelope) ? "Ce que tu as écrit" : <>De <em>{envelope.name}</em>, pour toi</>;
+
   return createPortal(
     <div className="private-reader envelope-reveal">
       <section
@@ -267,51 +323,62 @@ export function EnvelopeReveal({ supabase, code, game }) {
       >
         <p className="kicker">LES ENVELOPPES</p>
         <h2>
-          {envelopes.length === 1
-            ? "Une seule enveloppe ce soir."
-            : "Deux enveloppes vous attendent."}
+          {allOpen
+            ? envelopes.length === 1
+              ? "Ce qui était écrit."
+              : "Ce que vous vous êtes écrit."
+            : envelopes.length === 1
+              ? "Une seule enveloppe ce soir."
+              : "Deux enveloppes vous attendent."}
         </h2>
 
-        <div className="envelope-list">
-          {envelopes.map((envelope, index) =>
-            index < opened ? (
-              <article key={envelope.player_no} className="envelope-card is-open">
-                <span className="envelope-from">
-                  {mine(envelope) ? "Ce que tu as écrit" : <>De <em>{envelope.name}</em>, pour toi</>}
-                </span>
-                <blockquote>{envelope.message}</blockquote>
-              </article>
-            ) : (
-              <button
-                key={envelope.player_no}
-                type="button"
-                className={breaking === index ? "envelope-card is-breaking" : "envelope-card"}
-                disabled={index !== opened || breaking !== null}
-                onClick={() => {
-                  setBreaking(index);
-                  window.setTimeout(() => {
-                    setOpened(index + 1);
-                    setBreaking(null);
-                  }, 820);
-                }}
-              >
-                <span className="envelope-wax" aria-hidden="true">
-                  <i className="envelope-wax-left" />
-                  <i className="envelope-wax-right" />
-                </span>
-                <span className="envelope-from">
-                  {mine(envelope) ? "Ton enveloppe" : <>Enveloppe de <em>{envelope.name}</em></>}
-                </span>
-                {index === opened && (
-                  <span className="envelope-tap">Toucher pour ouvrir</span>
-                )}
-              </button>
-            )
-          )}
-        </div>
+        {/* les lettres déjà ouvertes, posées l'une sous l'autre */}
+        {envelopes.slice(0, opened).map((envelope, index) => (
+          <article
+            key={envelope.player_no}
+            className={index % 2 ? "envelope-letter is-tilted" : "envelope-letter"}
+          >
+            <span className="envelope-letter-from">{letterFrom(envelope)}</span>
+            <blockquote>{envelope.message}</blockquote>
+            {!mine(envelope) && (
+              <span className="envelope-letter-sign">{envelope.name}</span>
+            )}
+          </article>
+        ))}
+
+        {/* l'enveloppe suivante : on touche le sceau */}
+        {current && (
+          <button
+            key={current.player_no}
+            ref={nextRef}
+            type="button"
+            className="envelope-open"
+            disabled={breaking !== null}
+            aria-label={
+              mine(current) ? "Ouvrir ton enveloppe" : `Ouvrir l’enveloppe de ${current.name}`
+            }
+            onClick={() => {
+              setBreaking(opened);
+              window.setTimeout(() => {
+                setOpened(opened + 1);
+                setBreaking(null);
+              }, 1400);
+            }}
+          >
+            <EnvelopeArt
+              state={breaking === opened ? "opening" : "closed"}
+              to={mine(current) ? "Ta lettre" : "Pour toi"}
+              from={mine(current) ? "de toi" : `de ${current.name}`}
+            />
+            <span className="envelope-tap">
+              {envelopes.length > 1 && `${opened + 1} / ${envelopes.length} · `}
+              Touche le sceau
+            </span>
+          </button>
+        )}
 
         {allOpen && (
-          <button type="button" className="primary" onClick={close}>
+          <button ref={nextRef} type="button" className="primary" onClick={close}>
             <span>Fin de partie</span>
             <span aria-hidden="true">→</span>
           </button>

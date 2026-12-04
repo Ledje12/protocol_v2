@@ -610,3 +610,331 @@
 .settings-group-title {
   font-size: 26px !important;
 }
+
+
+/* ---------------------------------------------------------
+   7. ENVELOPPES : un vrai pli, un rabat, une lettre ivoire
+   --------------------------------------------------------- */
+
+.envelope-reveal,
+.envelope-writer {
+  --paper: #f2e9dd;
+  --paper-rgb: 242, 233, 221;
+  --ink: #2a1a1f;
+  --ink-soft: #7d6660;
+  --env: #3d1019;
+  --env-deep: #1d070c;
+}
+
+/* deux lettres et une enveloppe peuvent dépasser l'écran : on défile */
+.envelope-reveal {
+  align-items: flex-start;
+  overflow-y: auto;
+}
+
+.envelope-reveal .private-reader-sheet,
+.envelope-writer .private-reader-sheet {
+  margin: auto 0;
+}
+
+/* --- l'objet enveloppe --- */
+
+.envelope-art {
+  position: relative;
+  display: block;
+  flex: none;
+  width: min(100%, 320px);
+  aspect-ratio: 1.6;
+  /* la place du rabat quand il s'ouvre vers le haut : 52 % de 200 px */
+  margin-top: 104px;
+  perspective: 900px;
+}
+
+.envelope-art-back,
+.envelope-art-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+.envelope-art-back {
+  z-index: 0;
+  background: linear-gradient(165deg, #2b0b12, var(--env-deep));
+  box-shadow:
+    0 26px 60px rgba(0, 0, 0, 0.6),
+    0 0 46px rgba(var(--c-accent-rgb), 0.14);
+}
+
+/* la lettre, rangée dedans */
+.envelope-art-paper {
+  position: absolute;
+  z-index: 1;
+  left: 6%;
+  right: 6%;
+  top: 6%;
+  height: 86%;
+  border-radius: 4px;
+  background: linear-gradient(175deg, var(--paper), #e6dacb);
+}
+
+/* la poche avant : les deux plis latéraux et le pli du bas */
+.envelope-art-front {
+  z-index: 2;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.07) 50%, transparent calc(50% + 0.5px)) left bottom / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.07) 50%, transparent calc(50% + 0.5px)) right bottom / 50% 100% no-repeat,
+    linear-gradient(172deg, #4b1521, var(--env) 60%, #2a0a11);
+  clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* le rabat, en haut, qui pivote sur son bord */
+.envelope-art-flap {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52%;
+  background: linear-gradient(180deg, #5c1b29, #3a0e18);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  backface-visibility: visible;
+}
+
+/* le sceau, posé sur la pointe du rabat */
+.envelope-art .envelope-wax {
+  position: absolute;
+  z-index: 4;
+  top: 52%;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+}
+
+.envelope-art-address {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  transition: opacity 0.3s ease;
+}
+
+.envelope-art-address em {
+  color: rgba(var(--paper-rgb), 0.92);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-style: italic;
+}
+
+.envelope-art-address small {
+  color: rgba(var(--paper-rgb), 0.5);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* ouverture : le sceau se brise, le rabat bascule, la lettre monte */
+.envelope-art.is-opening .envelope-art-address {
+  opacity: 0;
+}
+
+.envelope-art.is-opening .envelope-art-flap {
+  animation: envelopeFlapOpen 0.6s 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.envelope-art.is-opening .envelope-art-paper {
+  animation: envelopePaperUp 0.55s 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+/* scellement : la lettre descend, le rabat se ferme, le sceau tombe */
+.envelope-art.is-sealing .envelope-art-paper {
+  transform: translateY(-58%);
+  animation: envelopePaperDown 0.55s 0.1s ease-in forwards;
+}
+
+.envelope-art.is-sealing .envelope-art-flap {
+  z-index: 0;
+  transform: rotateX(180deg);
+  animation: envelopeFlapClose 0.55s 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.envelope-art.is-sealing .envelope-wax {
+  opacity: 0;
+  animation: envelopeWaxStamp 0.4s 1.2s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
+}
+
+.envelope-art.is-sealing .envelope-art-address {
+  opacity: 0;
+  animation: envelopeFade 0.4s 1.3s ease forwards;
+}
+
+@keyframes envelopeFlapOpen {
+  0% { z-index: 3; transform: rotateX(0deg); }
+  49% { z-index: 3; }
+  50% { z-index: 0; }
+  100% { z-index: 0; transform: rotateX(180deg); }
+}
+
+@keyframes envelopeFlapClose {
+  0% { z-index: 0; transform: rotateX(180deg); }
+  49% { z-index: 0; }
+  50% { z-index: 3; }
+  100% { z-index: 3; transform: rotateX(0deg); }
+}
+
+@keyframes envelopePaperUp {
+  to { transform: translateY(-58%); }
+}
+
+@keyframes envelopePaperDown {
+  from { transform: translateY(-58%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes envelopeWaxStamp {
+  from { opacity: 0; transform: scale(1.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes envelopeFade {
+  to { opacity: 1; }
+}
+
+/* le bouton qui porte l'enveloppe à ouvrir */
+.envelope-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.envelope-open .envelope-tap {
+  color: var(--c-label);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-style: italic;
+  transition: opacity 0.2s ease;
+}
+
+.envelope-open:disabled .envelope-tap {
+  opacity: 0;
+}
+
+/* --- la lettre ouverte : papier ivoire, encre --- */
+
+.envelope-letter {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 22px 22px 20px;
+  border-radius: 5px;
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.5), transparent 60%),
+    linear-gradient(175deg, var(--paper), #e4d7c6);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  color: var(--ink);
+  transform: rotate(-1deg);
+  animation: envelopeLetterIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.envelope-letter.is-tilted {
+  transform: rotate(1.2deg);
+}
+
+.envelope-letter-from {
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.envelope-letter-from em {
+  color: #8c2232;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.envelope-letter blockquote {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: clamp(21px, 6vw, 25px);
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.envelope-letter-sign {
+  justify-self: end;
+  color: var(--ink-soft);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-style: italic;
+}
+
+.envelope-letter-sign::before {
+  content: "— ";
+}
+
+@keyframes envelopeLetterIn {
+  from { opacity: 0; translate: 0 -28px; scale: 0.94; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+/* --- écrire : directement sur la lettre --- */
+
+.envelope-writer .envelope-field textarea {
+  min-height: 168px;
+  padding: 20px 20px 36px;
+  border: 0;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(transparent 0 31px, rgba(42, 26, 31, 0.09) 31px 32px) 0 18px / 100% 100% local,
+    linear-gradient(175deg, var(--paper), #e4d7c6);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 32px;
+  transform: rotate(-0.6deg);
+}
+
+.envelope-writer .envelope-field textarea::placeholder {
+  color: rgba(42, 26, 31, 0.35);
+}
+
+.envelope-writer .envelope-field textarea:focus {
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.5),
+    0 0 0 2px rgba(var(--c-accent-rgb), 0.55);
+}
+
+.envelope-writer .envelope-count {
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope-art-flap,
+  .envelope-art-paper,
+  .envelope-art .envelope-wax,
+  .envelope-art-address,
+  .envelope-letter {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+}
