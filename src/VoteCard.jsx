@@ -23,7 +23,37 @@ const wasSeen = (gameId, round) => {
   }
 };
 
-const TYPE_LABELS = { action: "ACTION", scene: "SCÈNE", truth: "VÉRITÉ", duel: "DUEL" };
+const TYPE_NAMES = { action: "Action", scene: "Scène", truth: "Vérité", duel: "Duel" };
+
+/* Une trace de baiser au rouge à lèvres : le « oui » de ce jeu. */
+function Lips({ className = "" }) {
+  return (
+    <svg className={`vote-lips ${className}`.trim()} viewBox="0 0 100 62" aria-hidden="true">
+      <path
+        className="vote-lips-fill"
+        d="M4 30 C18 9 37 5 50 17 C63 5 82 9 96 30 C84 50 66 59 50 59 C34 59 16 50 4 30 Z"
+      />
+      <path
+        className="vote-lips-line"
+        d="M8 30 C22 35 38 34 50 31 C62 34 78 35 92 30"
+      />
+      <path
+        className="vote-lips-crease"
+        d="M30 15 L32 25 M40 12 L41 24 M60 12 L59 24 M70 15 L68 25 M28 40 L31 50 M39 43 L40 55 M50 44 L50 56 M61 43 L60 55 M72 40 L69 50"
+      />
+    </svg>
+  );
+}
+
+/* Le sceau de cire, celui des enveloppes : les choix sont scellés. */
+function Seal() {
+  return (
+    <span className="envelope-wax vote-wax" aria-hidden="true">
+      <i className="envelope-wax-left" />
+      <i className="envelope-wax-right" />
+    </span>
+  );
+}
 
 export default function VoteCard({
   supabase,
@@ -97,16 +127,24 @@ export default function VoteCard({
       }
     );
 
-  const chip = (card) =>
-    [
-      !singleDevice && card.for_player === viewer
-        ? "À TOI"
-        : `À ${(names[card.for_player] || "").toUpperCase()}`,
-      TYPE_LABELS[card.type] || "",
-      card.intensity ? `NIVEAU ${card.intensity}` : "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
+  // en tête de carte : le type en italique, pour qui, et l'intensité
+  const meta = (card) => (
+    <p className="vote-meta">
+      <em>{TYPE_NAMES[card.type] || "Carte"}</em>
+      <span>
+        {!singleDevice && card.for_player === viewer
+          ? "pour toi"
+          : `pour ${names[card.for_player] || ""}`}
+      </span>
+      {card.intensity ? (
+        <span className="vote-heat" aria-label={`niveau ${card.intensity}`}>
+          {[1, 2, 3, 4].map((level) => (
+            <i key={level} className={level <= card.intensity ? "is-on" : undefined} />
+          ))}
+        </span>
+      ) : null}
+    </p>
+  );
 
   const close = () => {
     try {
@@ -124,9 +162,13 @@ export default function VoteCard({
     screen = match ? (
       <section className="vote-screen" key="match">
         <p className="vote-kicker">UNE ENVIE COMMUNE</p>
-        <div className="vote-match">
-          <span className="vote-ribbon">✦ VOUS L’AVEZ CHOISIE TOUS LES DEUX</span>
-          <span className="vote-chip">{chip(match)}</span>
+        <div className="vote-match" data-type={match.type}>
+          <span className="vote-kisses" aria-hidden="true">
+            <Lips />
+            <Lips />
+          </span>
+          <span className="vote-ribbon">Vous l’avez choisie tous les deux.</span>
+          {meta(match)}
           <h3>{match.title}</h3>
           <p>{render(match.prompt, match.for_player)}</p>
         </div>
@@ -199,7 +241,7 @@ export default function VoteCard({
       // un seul téléphone : on le passe, l'autre ne regarde pas
       screen = (
         <section className="vote-screen vote-centered" key={`pass-${voter}`}>
-          <div className="vote-seal" aria-hidden="true">P</div>
+          <Seal />
           <h2>
             <em>{names[voter]}</em>,
             <br />
@@ -218,17 +260,23 @@ export default function VoteCard({
     } else if (mineDone) {
       screen = (
         <section className="vote-screen vote-centered" key="wait">
-          <div className="vote-seal" aria-hidden="true">P</div>
+          <Seal />
           <h2>
             Tes choix
             <br />
             <em>sont scellés.</em>
           </h2>
           <p className="vote-copy">Même toi, tu ne les reverras pas.</p>
-          <span className="vote-partner">
-            <span className="vote-dot" aria-hidden="true" />
-            {partnerName} trie encore… {Math.min(vote.partner, total)} / {total}
-          </span>
+          <div className="vote-partner">
+            <span>
+              {partnerName} trie encore… {Math.min(vote.partner, total)} / {total}
+            </span>
+            <span className="vote-minis" aria-hidden="true">
+              {Array.from({ length: total }, (_, i) => (
+                <i key={i} className={i < vote.partner ? "is-done" : undefined} />
+              ))}
+            </span>
+          </div>
         </section>
       );
     } else {
@@ -297,9 +345,10 @@ export default function VoteCard({
           </div>
 
           <div className="vote-stack">
-            {next && <div className="vote-card is-back" aria-hidden="true" />}
+            {next && <div className="vote-card is-back" data-type={next.type} aria-hidden="true" />}
             <div
               className="vote-card is-front"
+              data-type={top.type}
               style={{
                 transform: `translateX(${offset}px) rotate(${offset / 18}deg)`,
                 transition: dragging ? "none" : "transform 0.32s ease",
@@ -309,11 +358,26 @@ export default function VoteCard({
               onPointerUp={onUp}
               onPointerCancel={onUp}
             >
-              <span className="vote-chip">{chip(top)}</span>
+              {meta(top)}
               <h3>{top.title}</h3>
               <p>{render(top.prompt, top.for_player)}</p>
-              {offset > 30 && <span className="vote-stamp is-yes">OUI</span>}
-              {offset < -30 && <span className="vote-stamp is-no">NON</span>}
+              {offset > 30 && (
+                <span
+                  className="vote-stamp is-yes"
+                  style={{ opacity: Math.min(1, (offset - 30) / 70) }}
+                >
+                  <Lips />
+                  <b>oui</b>
+                </span>
+              )}
+              {offset < -30 && (
+                <span
+                  className="vote-stamp is-no"
+                  style={{ opacity: Math.min(1, (-offset - 30) / 70) }}
+                >
+                  non
+                </span>
+              )}
             </div>
           </div>
 
@@ -321,15 +385,21 @@ export default function VoteCard({
 
           <div className="vote-buttons">
             <button type="button" className="vote-round is-no" disabled={sending} onClick={() => decide(false)} aria-label="Non">
-              ✕
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+              <span>non</span>
             </button>
+            <span className="vote-count" aria-hidden="true">
+              {done + 1}
+              <small>/ {total}</small>
+            </span>
             <button type="button" className="vote-round is-yes" disabled={sending} onClick={() => decide(true)} aria-label="Oui">
-              ♥
+              <Lips />
+              <span>oui</span>
             </button>
           </div>
-          <p className="vote-hint">
-            {done + 1} / {total} · glisse la carte, ou touche un bouton.
-          </p>
+          <p className="vote-hint">Glisse à droite pour oui, à gauche pour non.</p>
         </section>
       );
     }
@@ -339,7 +409,7 @@ export default function VoteCard({
     <div className="vote-overlay" role="dialog" aria-modal="true" aria-label="Oui / Non">
       <header className="vote-top">
         <span className="vote-brand">PROTOCOL</span>
-        <span className="vote-pill">OUI / NON</span>
+        <span className="vote-pill">oui / non</span>
       </header>
       {screen}
     </div>,
