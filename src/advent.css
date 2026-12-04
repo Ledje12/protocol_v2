@@ -74,21 +74,24 @@
   text-align: center;
 }
 
+/* la grille : un calendrier imprimé, quadrillé de filets fins, sans boîtes */
 .advent-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 0;
+  border-bottom: 1px solid var(--c-line-strong);
 }
 
 /* la case : un fond (la lueur derrière) et une porte qui pivote */
 .advent-door {
   position: relative;
   display: block;
-  aspect-ratio: 1;
+  aspect-ratio: 1 / 1.08;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-top: 1px solid var(--c-line-strong);
+  border-radius: 0;
   background: none;
   color: var(--c-text);
   font: inherit;
@@ -96,13 +99,16 @@
   perspective: 600px;
 }
 
+.advent-grid .advent-door:not(:nth-child(4n + 1)) {
+  border-left: 1px solid var(--c-line-strong);
+}
+
 .advent-door-inside {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  border-radius: 16px;
-  background: radial-gradient(circle, rgba(var(--c-duel-rgb), 0.55), rgba(var(--c-duel-rgb), 0.08) 70%);
+  background: radial-gradient(circle, rgba(var(--c-duel-rgb), 0.55), rgba(var(--c-duel-rgb), 0.06) 70%);
   color: var(--c-bg);
   font-size: 26px;
   opacity: 0;
@@ -114,69 +120,74 @@
   inset: 0;
   display: grid;
   place-items: center;
-  border: 1px solid var(--c-line-strong);
-  border-radius: 16px;
-  background: var(--c-surface);
+  border: 0;
+  background: transparent;
   transform-origin: left center;
   transition:
     transform 0.85s cubic-bezier(0.35, 0.6, 0.25, 1),
-    border-color 0.2s ease;
+    color 0.2s ease;
   backface-visibility: hidden;
 }
 
 .advent-door:active .advent-door-leaf {
-  transform: scale(0.96);
+  transform: scale(0.94);
 }
 
 .advent-door-number {
   font-family: var(--font-serif);
-  font-size: 30px;
+  font-size: clamp(34px, 10vw, 44px);
+  font-weight: 400;
   line-height: 1;
 }
 
-/* scellée : en retrait */
+/* scellée : le chiffre s'efface dans la nuit */
 .advent-door.is-locked .advent-door-leaf {
-  border-style: dashed;
-  border-color: var(--c-line);
-  background: rgba(var(--c-surface-rgb), 0.5);
-  color: rgba(var(--c-text-rgb), 0.28);
+  color: rgba(var(--c-text-rgb), 0.2);
 }
 
-/* ouvrable, pas encore ouverte : elle appelle */
-.advent-door.is-unlocked:not(.is-opened) .advent-door-leaf {
-  border-color: rgba(var(--c-duel-rgb), 0.6);
-  box-shadow: 0 0 18px rgba(var(--c-duel-rgb), 0.18);
+/* ouverte (passée) : le chiffre en clair */
+.advent-door.is-unlocked .advent-door-leaf {
+  color: var(--c-text);
 }
 
-/* celle du jour */
+/* celle du jour : la lueur champagne, le chiffre en italique, « ce soir » */
 .advent-door.is-today .advent-door-leaf {
-  border-color: var(--c-duel);
-  background:
-    radial-gradient(circle at 50% 40%, rgba(var(--c-duel-rgb), 0.22), transparent 70%),
-    var(--c-surface);
+  background: radial-gradient(circle at 50% 45%, rgba(var(--c-duel-rgb), 0.24), transparent 68%);
   color: var(--c-duel-soft);
 }
 
+.advent-door.is-today .advent-door-number {
+  font-style: italic;
+}
+
+.advent-door.is-today:not(.is-opened) .advent-door-leaf::after {
+  content: "ce soir";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12%;
+  color: var(--c-duel);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+}
+
 .advent-door.is-today:not(.is-opened) .advent-door-leaf {
-  animation: advent-call 2.4s ease-in-out infinite;
+  animation: advent-call 2.8s ease-in-out infinite;
 }
 
-/* ouverte */
-.advent-door.is-opened .advent-door-leaf {
-  background: var(--c-surface-2);
-}
-
-/* défi relevé */
+/* défi relevé : le chiffre passe au rouge à lèvres */
 .advent-door.is-done .advent-door-leaf {
-  border-color: rgba(var(--c-accent-rgb), 0.5);
+  color: var(--c-accent-soft);
 }
 
 .advent-door-mark {
   position: absolute;
-  top: 6px;
-  right: 8px;
+  top: 9px;
+  right: 10px;
   color: var(--c-accent);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 /* l'ouverture : la porte pivote sur sa charnière, la lueur paraît */
@@ -199,8 +210,8 @@
 }
 
 @keyframes advent-call {
-  0%, 100% { box-shadow: 0 0 14px rgba(var(--c-duel-rgb), 0.15); }
-  50% { box-shadow: 0 0 26px rgba(var(--c-duel-rgb), 0.4); }
+  0%, 100% { opacity: 0.82; }
+  50% { opacity: 1; }
 }
 
 @keyframes advent-deny {
@@ -555,6 +566,7 @@
 
 .advent-countdown {
   color: var(--c-duel);
+  white-space: nowrap;
 }
 
 /* éclats dorés et rouges quand une porte s'ouvre */
@@ -591,11 +603,10 @@
 /* case qui cache une carte noire : un petit losange rouge */
 .advent-door-black {
   position: absolute;
-  bottom: 8px;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  margin-left: -3.5px;
+  top: 11px;
+  left: 11px;
+  width: 6px;
+  height: 6px;
   background: #c41e3a;
   box-shadow: 0 0 8px rgba(196, 30, 58, 0.8);
   transform: rotate(45deg);
@@ -725,27 +736,54 @@
   }
 }
 
-/* case 0, « L'invitation » : une grande porte au-dessus de la grille */
+/* case 0, « L'invitation » : une ligne entre deux filets, au-dessus de la grille */
 .advent-door-wide {
   aspect-ratio: auto;
   width: 100%;
-  height: 92px;
-  margin-bottom: 14px;
+  height: 64px;
+  margin-bottom: 0;
+}
+
+/* la grille enchaîne directement : la ligne de l'invitation en devient l'en-tête */
+.advent-door-wide + .advent-grid {
+  margin-top: 0;
+}
+
+.advent-door-wide .advent-door-leaf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.advent-door-wide.is-today .advent-door-leaf {
+  background: linear-gradient(90deg, rgba(var(--c-duel-rgb), 0.16), transparent 70%);
+}
+
+/* la flèche remplace « ce soir » (même poids de sélecteur, déclaré après) */
+.advent-door.advent-door-wide.is-unlocked .advent-door-leaf::after {
+  content: "→";
+  position: static;
+  color: var(--c-label);
+  font-family: inherit;
+  font-size: 15px;
+  font-style: normal;
 }
 
 .advent-door-invite {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  align-items: baseline;
+  gap: 12px;
   font-family: var(--font-serif);
-  font-size: 26px;
+  font-size: 24px;
+  font-style: italic;
   line-height: 1;
 }
 
 .advent-door-invite small {
   font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 9px;
+  font-size: 10px;
+  font-style: normal;
   font-weight: 800;
   letter-spacing: 0.24em;
   color: var(--c-duel);
