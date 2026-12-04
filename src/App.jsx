@@ -12,6 +12,7 @@ import "./advent.css";
 import "./finish.css"; // passe 3 : matière, champagne, sérif des cartes
 import AuthScreen from "./AuthScreen.jsx";
 import BrandMark from "./BrandMark.jsx";
+import BottomNav from "./BottomNav.jsx";
 import HomeScreen from "./HomeScreen.jsx";
 import { AppLoadingScreen } from "./LoadingScreen.jsx";
 import { getRoute } from "./routes.js";
@@ -674,8 +675,20 @@ function App() {
     );
   }
 
+  // barre du bas sur les écrans principaux (jamais en partie)
+  const withNav = (screen, active) => (
+    <div className="with-bottom-nav">
+      {screen}
+      <BottomNav
+        active={active}
+        navigate={navigate}
+        userId={profile?.user_id}
+      />
+    </div>
+  );
+
   if (route.screen === "settings") {
-    return (
+    return withNav(
       <SettingsScreen
         navigate={navigate}
         profile={profile}
@@ -685,7 +698,8 @@ function App() {
             (value) => value + 1
           )
         }
-      />
+      />,
+      "settings"
     );
   }
 
@@ -726,7 +740,7 @@ function App() {
     route.screen ===
     "messages"
   ) {
-    return (
+    return withNav(
       <MessagesScreen
         supabase={
           supabase
@@ -743,13 +757,14 @@ function App() {
         onBack={() =>
           navigate("/")
         }
-      />
+      />,
+      "messages"
     );
   }
 
   if (route.screen === "invitations") {
 
-    return (
+    return withNav(
       <InvitationsScreen
         supabase={
           supabase
@@ -781,7 +796,8 @@ function App() {
         onOpenPath={(path) =>
           navigate(path)
         }
-      />
+      />,
+      "invitations"
     );
   }
 
@@ -790,7 +806,7 @@ function App() {
     "library"
   ) {
 
-    return (
+    return withNav(
       <LibraryScreen
         supabase={
           supabase
@@ -849,7 +865,8 @@ function App() {
           );
 
         }}
-      />
+      />,
+      "library"
     );
   }
 
@@ -941,7 +958,7 @@ function App() {
     );
   }
 
-  return (
+  return withNav(
     <HomeScreen
       navigate={navigate}
       profile={profile}
@@ -952,7 +969,8 @@ function App() {
           (value) => value + 1
         )
       }
-    />
+    />,
+    "home"
   );
 }
 

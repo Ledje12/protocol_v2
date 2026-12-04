@@ -82,7 +82,7 @@
 }
 
 .vote-screen h2 em {
-  color: #ffd6e7;
+  color: #f6d3d7;
 }
 
 .vote-copy {
@@ -326,12 +326,12 @@
   height: 116px;
   margin: 40px auto 30px;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #ff7ab3, #b8185c 70%);
+  background: radial-gradient(circle at 40% 35%, var(--c-accent-soft), var(--c-accent) 45%, var(--c-accent-deep) 85%);
   box-shadow: 0 0 50px rgba(var(--c-accent-rgb), 0.35);
   font-family: var(--font-serif);
   font-size: 48px;
   font-style: italic;
-  color: #ffe3ef;
+  color: #ffffff;
 }
 
 .vote-partner {

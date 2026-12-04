@@ -1201,7 +1201,7 @@
   place-items: center;
   font-size: 34px;
   color: var(--c-on-accent);
-  background: radial-gradient(circle at 35% 30%, #ff9cc4, var(--c-accent) 55%, var(--c-accent-deep));
+  background: radial-gradient(circle at 35% 30%, var(--c-accent-soft), var(--c-accent) 55%, var(--c-accent-deep));
   box-shadow: 0 0 30px rgba(var(--c-accent-rgb), 0.45), inset 0 -4px 10px rgba(0, 0, 0, 0.35);
   animation: sealedPulse 2.8s ease-in-out infinite;
 }

@@ -81,18 +81,18 @@ export function AdventHomeTile({ supabase, onOpen }) {
 
   if (today >= 1 && today <= 24) {
     text = todayDoor?.done
-      ? `Jour ${today} : défi relevé. À demain…`
+      ? `défi ${today} relevé, à demain`
       : todayDoor?.opened
-        ? `Jour ${today} : votre défi vous attend.`
-        : `Case ${today} à ouvrir aujourd’hui.`;
+        ? `défi ${today} en attente`
+        : `case ${today} à ouvrir`;
   } else if (today === 25) {
-    text = "Revoir vos 24 défis.";
+    text = "revoir vos 24 défis";
   } else if (today === 0 && advent.days.some((door) => door.day === 0 && !door.opened)) {
-    text = "Une invitation vous attend.";
+    text = "une invitation vous attend";
   } else if (until > 0 && until <= TEASER_DAYS) {
-    text = until === 1 ? "Première case demain." : `Première case dans ${until} jours.`;
+    text = until === 1 ? "première case demain" : `première case dans ${until} jours`;
   } else if (advent.preview) {
-    text = "Aperçu : visible par toi seul.";
+    text = "aperçu, visible par toi seul";
   }
 
   if (!text) {
@@ -105,7 +105,7 @@ export function AdventHomeTile({ supabase, onOpen }) {
         <GiftIcon size={22} />
       </span>
       <span className="advent-tile-copy">
-        <small>CALENDRIER DE L’AVENT</small>
+        <small>Calendrier de l’Avent</small>
         <strong>{text}</strong>
       </span>
       <span aria-hidden="true">→</span>
