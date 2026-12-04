@@ -1,17 +1,13 @@
 import { useEffect, useState } from "react";
-import { INTENSITY_LEVELS, levelForIntensity } from "./gameConstants.js";
 import { clearGameSession, getGameSession, getLastSeenCard, saveGameSession, saveLastSeenCard, saveProfileAsGameIdentity } from "./gameSession.js";
 import { hasSeenHowToPlay } from "./howto.js";
 import HowToPlay from "./HowToPlay.jsx";
 import Opening from "./Opening.jsx";
 import TonightSign from "./TonightSign.jsx";
-import { MusicNote, PLAYLIST_URL, hasPlaylist } from "./music.jsx";
 import { hasSeenRelease, markReleaseSeen } from "./release.js";
 import PairingPanel from "./PairingPanel.jsx";
 import { SettingsSheet } from "./SettingsParts.jsx";
 import { supabase } from "./supabaseClient.js";
-import { useUnreadCounts } from "./unread.js";
-import UnreadBadge from "./UnreadBadge.jsx";
 import { PhotoDayHomeNotice, usePhotoDay } from "./PhotoDay.jsx";
 import { AppLoadingScreen } from "./LoadingScreen.jsx";
 import { humanError } from "./networkError.js";
@@ -143,12 +139,6 @@ export default function HomeScreen({
   partnerName = null,
   onPaired,
 }) {
-  const unread =
-    useUnreadCounts(
-      supabase,
-      profile?.user_id
-    );
-
   // « Comment on joue » : une fois, quand le duo est formé
   const [showHowTo, setShowHowTo] =
     useState(() => !hasSeenHowToPlay());
@@ -224,11 +214,6 @@ export default function HomeScreen({
   const [error, setError] =
     useState("");
 
-  const [inviteLoading, setInviteLoading] =
-    useState(false);
-
-  const [inviteMessage, setInviteMessage] =
-    useState("");
 
   const [resumeGame, setResumeGame] =
     useState(homeCache.resume?.game ?? null);
@@ -497,92 +482,6 @@ export default function HomeScreen({
       );
     };
   
-  const sendInvitation = async (
-    signal = "tonight"
-  ) => {
-
-    try {
-      setInviteLoading(true);
-      setInviteMessage("");
-
-      const {
-        data,
-        error: functionError,
-      } = await supabase.functions.invoke(
-        "send-invitation",
-        {
-          body: {
-            signal,
-          },
-        }
-      );
-
-      if (functionError) {
-        throw functionError;
-      }
-
-      if (!data?.success) {
-        throw new Error(
-          data?.error ||
-            "Impossible d’envoyer le signal."
-        );
-      }
-
-      const messages = {
-        secret:
-          "Secret proposé.",
-
-        challenge:
-          "Défi proposé.",
-
-        tonight:
-          "Invitation envoyée.",
-      };
-
-      setInviteMessage(
-        messages[signal] ||
-          "Signal envoyé."
-      );
-
-    } catch (err) {
-
-      console.error(
-        "SEND INVITATION ERROR:",
-        err
-      );
-
-      // message lisible : l'erreur technique reste dans la console.
-      // Cas fréquent : l'autre n'a pas activé les notifications,
-      // le signe ne peut alors pas lui parvenir.
-      let reason =
-        err?.message || "";
-
-      try {
-        const body =
-          await err?.context?.json?.();
-
-        reason =
-          body?.error || reason;
-      } catch {
-        // corps illisible : on garde le message générique
-      }
-
-      setInviteMessage(
-        /aucun appareil actif/i.test(reason)
-          ? "Ton partenaire n’a pas activé les notifications : le signe ne peut pas lui parvenir pour l’instant."
-          : "Le signal n’a pas pu partir. Réessaie dans un instant."
-      );
-
-    } finally {
-
-      setInviteLoading(
-        false
-      );
-
-    }
-
-  };
-
   const joinGameFromHome = async (
     event,
     codeToJoin = joinCode
@@ -1065,67 +964,13 @@ export default function HomeScreen({
 
             <div className="protocol-home-hero-copy">
 
-              <p className="protocol-home-eyebrow">
-                PLUS LOIN ENSEMBLE
+              <h1>
+                Ce soir
+              </h1>
+
+              <p className="protocol-home-line">
+                Laissez le jeu prendre les commandes.
               </p>
-
-
-              <div className="protocol-home-title-line">
-
-                <h1>
-                  Ce soir
-                </h1>
-
-
-                {resumeGame?.shared_profile?.intensity && (
-
-                  <div className="protocol-home-level">
-                    <span
-                      className="type-intensity"
-                      aria-hidden="true"
-                    >
-                      {INTENSITY_LEVELS.map((level) => (
-                        <i
-                          key={level.value}
-                          className={
-                            level.rank <=
-                            levelForIntensity(
-                              resumeGame.shared_profile.intensity
-                            ).rank
-                              ? "is-active"
-                              : ""
-                          }
-                        />
-                      ))}
-                    </span>
-                    <strong>
-                      {levelForIntensity(
-                        resumeGame.shared_profile.intensity
-                      ).title}
-                    </strong>
-                  </div>
-                )}
-
-              </div>
-
-
-              <div className="protocol-home-status">
-
-                <span className="protocol-status-dot is-active" />
-
-                <div>
-
-                  <strong>
-                    Laissez le jeu prendre les commandes.
-                  </strong>
-
-                  <p>
-                    À deux. À votre rythme. Sans prévoir la suite.
-                  </p>
-
-                </div>
-
-              </div>
 
             </div>
 
@@ -1153,11 +998,6 @@ export default function HomeScreen({
                 </p>
               )}
 
-              {inviteMessage && (
-                <p className="protocol-home-message">
-                  {inviteMessage}
-                </p>
-              )}
 
 
               {/* 1 — LANCER */}
@@ -1233,7 +1073,7 @@ export default function HomeScreen({
                   />
 
                   <span>
-                    Reprendre la partie
+                    Reprendre
                   </span>
 
                   <small>
@@ -1257,207 +1097,15 @@ export default function HomeScreen({
 
 
 
-        {/* =========================================
-            NAVIGATION
-            ========================================= */}
+        {/* la navigation vit dans la barre du bas (BottomNav) ;
+            le mot, le défi et l'ambiance sont dans Messages */}
 
-        <nav className="protocol-home-nav">
-
-          <button
-            type="button"
-            onClick={() =>
-              navigate("/library")
-            }
-          >
-
-            <HomeIcon
-              name="book"
-              size={24}
-            />
-
-            <strong>
-              Bibliothèque
-            </strong>
-
-            <small>
-              NOS CARTES
-            </small>
-
-          </button>
-
-
-          <button
-            type="button"
-            onClick={() =>
-              navigate("/invitations")
-            }
-          >
-
-            <span className="protocol-home-nav-icon">
-
-              <HomeIcon
-                name="sparkles"
-                size={24}
-              />
-
-              <UnreadBadge
-                count={unread.invitations}
-                label="invitations non ouvertes"
-              />
-
-            </span>
-
-            <strong>
-              Invitations
-            </strong>
-
-            <small>
-              À DEUX
-            </small>
-
-          </button>
-
-
-          <button
-            type="button"
-            onClick={() =>
-              navigate("/settings")
-            }
-          >
-
-            <HomeIcon
-              name="settings"
-              size={24}
-            />
-
-            <strong>
-              Réglages
-            </strong>
-
-            <small>
-              VOTRE ESPACE
-            </small>
-
-          </button>
-
-        </nav>
-
-
-
-        {/* =========================================
-            SIGNAUX
-            ========================================= */}
-
-        {/* les signes supposent un partenaire associé */}
         {hasPartner && (
           <PhotoDayHomeNotice
             day={photoDay}
             onOpen={() => navigate("/messages")}
           />
         )}
-
-        {hasPartner && (
-        <section className="protocol-home-signals">
-
-          <div className="protocol-home-section-title">
-
-            <span className="protocol-home-section-line" />
-
-            <h2>
-              Lui faire signe
-            </h2>
-
-            <small>
-              PETITES ENVIES · GRANDS MOMENTS
-            </small>
-
-          </div>
-
-
-          <div className="protocol-home-signal-grid">
-
-
-            <button
-              type="button"
-                onClick={() =>
-                  navigate(
-                    "/messages"
-                  )
-                }
-              disabled={inviteLoading}
-            >
-
-              <span className="protocol-home-icon-pink">
-
-                <HomeIcon
-                  name="mail"
-                  size={28}
-                />
-
-                <UnreadBadge
-                  count={unread.messages}
-                  label="messages non lus"
-                />
-
-              </span>
-
-              <strong>
-                Un message ?
-              </strong>
-
-            </button>
-
-
-            <button
-              type="button"
-              onClick={() =>
-                sendInvitation("challenge")
-              }
-              disabled={inviteLoading}
-            >
-
-              <span className="protocol-home-icon-pink">
-
-                <HomeIcon
-                  name="dice"
-                  size={28}
-                />
-
-              </span>
-
-              <strong>
-                Un défi ?
-              </strong>
-
-            </button>
-
-
-            {hasPlaylist() && (
-              <a
-                href={PLAYLIST_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-
-                <span className="protocol-home-icon-pink">
-
-                  <MusicNote size={26} />
-
-                </span>
-
-                <strong>
-                  Une ambiance{"\u00a0"}?
-                </strong>
-
-              </a>
-            )}
-
-          </div>
-
-        </section>
-        )}
-
-
 
         {/* =========================================
             FOOTER

@@ -1,5 +1,5 @@
 /* =========================================================
-   PROTOCOL — IDENTITÉ « NÉON NOCTURNE » (passe 2)
+   PROTOCOL — IDENTITÉ « NÉON NOCTURNE » (passe 2, refonte rouge à lèvres)
    Source unique des couleurs et des polices.
    Toutes les feuilles pointent ici : changer une valeur
    ici la change partout.
@@ -50,14 +50,16 @@
   --c-line: rgba(255, 255, 255, 0.08);
   --c-line-strong: rgba(255, 255, 255, 0.16);
 
-  /* ---------- Accent : réservé à l'action ---------- */
-  --c-accent: #ff4d97;        /* néon */
-  --c-accent-rgb: 255, 77, 151;
-  --c-accent-soft: #ff8cbc;   /* néon clair : liens, survols */
-  --c-accent-soft-rgb: 255, 140, 188;
-  --c-accent-deep: #8a1748;   /* néon éteint : remplace l'ancien bordeaux */
-  --c-accent-deep-rgb: 138, 23, 72;
-  --c-on-accent: #1a0610;     /* texte posé sur le néon (le blanc n'y fait que 3:1) */
+  /* ---------- Accent : réservé à l'action ----------
+     Refonte : « rouge à lèvres » remplace le néon rose,
+     plus sensuel, moins criard sur le noir OLED. */
+  --c-accent: #d93a4f;        /* rouge à lèvres */
+  --c-accent-rgb: 217, 58, 79;
+  --c-accent-soft: #f0a0a8;   /* rouge clair : liens, survols */
+  --c-accent-soft-rgb: 240, 160, 168;
+  --c-accent-deep: #6e1622;   /* rouge éteint : fonds, halos */
+  --c-accent-deep-rgb: 110, 22, 34;
+  --c-on-accent: #ffffff;     /* texte posé sur le rouge (gras, ≥ 4,5:1) */
 
   /* ---------- Types de cartes ---------- */
   --c-truth: #f4c3d3;         /* rose poudré, plus pâle que le néon */

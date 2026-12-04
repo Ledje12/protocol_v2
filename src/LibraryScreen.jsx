@@ -147,7 +147,7 @@ const OWN_CATEGORY = "Vos cartes";
 const FAVORITES_CATEGORY = "Nos favoris";
 
 // cartes que j'ai notées 🔥, moi seul (mes avis restent privés)
-const MY_FIRE_CATEGORY = "Mes 🔥";
+const MY_FIRE_CATEGORY = "Mes coups de cœur";
 
 const RATING_ICONS = {
   fire: "🔥",

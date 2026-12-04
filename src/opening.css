@@ -277,7 +277,7 @@
   place-items: center;
   font-size: 32px;
   color: var(--c-on-accent);
-  background: radial-gradient(circle at 35% 30%, #ff9cc4, var(--c-accent) 55%, var(--c-accent-deep));
+  background: radial-gradient(circle at 35% 30%, var(--c-accent-soft), var(--c-accent) 55%, var(--c-accent-deep));
   box-shadow: 0 0 30px rgba(var(--c-accent-rgb), 0.45);
 }
 
@@ -628,7 +628,7 @@
   padding-left: 0.4em;
   font-size: 24px;
   letter-spacing: 0.4em;
-  color: #ffd6e7;
+  color: #f6d3d7;
   text-shadow: 0 0 8px rgba(var(--c-accent-rgb), 0.7), 0 0 26px rgba(var(--c-accent-rgb), 0.35);
   animation: clubOffWord 1.3s 3.1s linear forwards;
 }
@@ -693,7 +693,7 @@
 @keyframes clubOffWord {
   0%, 25% { }
   27%, 32% { color: transparent; -webkit-text-stroke: 1px rgba(var(--c-accent-rgb), 0.3); text-shadow: none; }
-  34%, 44% { color: #ffd6e7; -webkit-text-stroke: 0; }
+  34%, 44% { color: #f6d3d7; -webkit-text-stroke: 0; }
   46%, 100% { color: transparent; -webkit-text-stroke: 1px rgba(var(--c-accent-rgb), 0.22); text-shadow: none; }
 }
 

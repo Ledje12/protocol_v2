@@ -10,7 +10,8 @@ import "@fontsource-variable/bodoni-moda/opsz.css"; // sérif de l'app, héberg�
 import "@fontsource-variable/bodoni-moda/opsz-italic.css";
 import "./tokens.css"; // passe 2 : couleurs et polices (source unique)
 import "./index.css";
-import "./identity.css"; // passe 2 : identité visuelle, chargée en dernier
+import "./identity.css"; // passe 2 : identité visuelle
+import "./refonte.css"; // refonte : rouge à lèvres, barre du bas, cartes plein écran (en dernier)
 import "./dimLight.js"; // lumière tamisée appliquée dès le chargement
 import { splashGone, splashHold, splashUpdateChecked } from "./splash.js";
 

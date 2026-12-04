@@ -19,6 +19,8 @@ import { PhotoDayBanner } from "./PhotoDay.jsx";
 import { ScheduleSheet, ScheduledList, useScheduledMessages } from "./ScheduledMessages.jsx";
 import CameraIcon from "./CameraIcon.jsx";
 import { humanError } from "./networkError.js";
+import { MusicNote, PLAYLIST_URL, hasPlaylist } from "./music.jsx";
+import { sendSignal } from "./signals.js";
 
 // PROTOCOL private messaging
 
@@ -95,6 +97,8 @@ export default function MessagesScreen({
 
   /* Album chiffré : clé gardée sur ce téléphone, onglet, envoi */
   const [tab, setTab] = useState("chat");
+  // signes envoyés depuis Messages (défi) : venus de l'accueil
+  const [signalState, setSignalState] = useState({ sending: false, message: "" });
   const [albumKey, setAlbumKey] = useState(null);
   const [keySheet, setKeySheet] = useState(false);
   const [viewer, setViewer] = useState(null);
@@ -735,6 +739,55 @@ export default function MessagesScreen({
             </button>
           ))}
         </div>
+
+        {tab === "chat" && (
+          <div className="messages-signals">
+            <button
+              type="button"
+              disabled={signalState.sending}
+              onClick={async () => {
+                setSignalState({ sending: true, message: "" });
+                const result = await sendSignal(supabase, "challenge");
+                setSignalState({ sending: false, message: result.message });
+              }}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+                <circle cx="8.5" cy="8.5" r=".9" fill="currentColor" stroke="none" />
+                <circle cx="15.5" cy="15.5" r=".9" fill="currentColor" stroke="none" />
+                <circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none" />
+              </svg>
+              {signalState.sending ? "Envoi…" : "Lancer un défi"}
+            </button>
+
+            {hasPlaylist() && (
+              <a
+                href={PLAYLIST_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MusicNote size={16} />
+                Une ambiance
+              </a>
+            )}
+
+            {signalState.message && (
+              <p className="messages-signals-status" role="status">
+                {signalState.message}
+              </p>
+            )}
+          </div>
+        )}
 
         {tab === "chat" && (
           <PhotoDayBanner
