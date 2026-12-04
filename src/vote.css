@@ -219,6 +219,17 @@
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(var(--c-accent-rgb), 0.35);
 }
 
+.vote-chip {
+  align-self: flex-start;
+  padding: 6px 11px;
+  border: 1px solid rgba(var(--c-accent-rgb), 0.55);
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--c-accent);
+}
+
 .vote-card h3,
 .vote-match h3 {
   margin: 20px 0 12px;
@@ -307,6 +318,22 @@
   color: var(--c-accent-soft);
 }
 
+/* l'attente */
+.vote-seal {
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  margin: 40px auto 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--c-accent-soft), var(--c-accent) 45%, var(--c-accent-deep) 85%);
+  box-shadow: 0 0 50px rgba(var(--c-accent-rgb), 0.35);
+  font-family: var(--font-serif);
+  font-size: 48px;
+  font-style: italic;
+  color: #ffffff;
+}
+
 .vote-partner {
   display: inline-flex;
   align-items: center;
@@ -317,6 +344,19 @@
   border-radius: 999px;
   font-size: 13.5px;
   color: var(--c-text-soft);
+}
+
+.vote-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e3c08f;
+  box-shadow: 0 0 10px #e3c08f;
+  animation: voteBreathe 1.6s ease-in-out infinite;
+}
+
+@keyframes voteBreathe {
+  50% { opacity: 0.35; }
 }
 
 /* la révélation */
@@ -362,7 +402,8 @@
 @media (prefers-reduced-motion: reduce) {
   .vote-overlay,
   .vote-screen,
-  .vote-match {
+  .vote-match,
+  .vote-dot {
     animation: none;
   }
 }
@@ -390,383 +431,4 @@
 .vote-pick-ribbon i,
 .liked-ribbon i {
   font-style: normal;
-}
-
-
-/* =========================================================
-   REFONTE : chaud, des cartes teintées, un baiser pour oui
-   ========================================================= */
-
-.vote-overlay {
-  --lipstick: #c8233b;
-  --lipstick-rgb: 200, 35, 59;
-  background:
-    radial-gradient(70% 45% at 80% 6%, rgba(255, 184, 120, 0.13), transparent 70%),
-    radial-gradient(70% 50% at 50% 42%, rgba(var(--c-accent-rgb), 0.12), transparent 70%),
-    #120b0a;
-}
-
-/* la couleur de la carte, selon son type */
-.vote-card,
-.vote-match { --t: var(--c-accent); --t-rgb: var(--c-accent-rgb); }
-[data-type="truth"] { --t: var(--c-truth); --t-rgb: var(--c-truth-rgb); }
-[data-type="duel"] { --t: var(--c-duel); --t-rgb: var(--c-duel-rgb); }
-[data-type="scene"] { --t: var(--c-scene); --t-rgb: var(--c-scene-rgb); }
-
-.vote-pill {
-  padding: 0;
-  border: 0;
-  color: var(--c-label);
-  font-family: var(--font-serif);
-  font-size: 18px;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.vote-screen h2 em {
-  color: var(--c-accent-soft);
-}
-
-.vote-cta {
-  border-radius: 999px;
-  color: var(--c-on-accent);
-}
-
-.vote-ghost {
-  border-radius: 999px;
-}
-
-/* l'éventail : cinq dos de carte, un P en italique, un filet doré */
-.vote-fan i {
-  border: 1px solid rgba(var(--c-accent-rgb), 0.4);
-  border-radius: 20px;
-  background:
-    radial-gradient(80% 60% at 50% 40%, rgba(var(--c-accent-rgb), 0.22), transparent 70%),
-    linear-gradient(160deg, #2e1018, #140809);
-  box-shadow: inset 0 0 0 6px #160909, inset 0 0 0 7px rgba(227, 192, 143, 0.28), 0 18px 40px rgba(0, 0, 0, 0.45);
-}
-
-.vote-fan i::after {
-  content: "P";
-  color: rgba(227, 192, 143, 0.55);
-}
-
-.vote-fan i:nth-child(3) {
-  box-shadow: inset 0 0 0 6px #160909, inset 0 0 0 7px rgba(227, 192, 143, 0.45), 0 0 40px rgba(var(--c-accent-rgb), 0.3);
-}
-
-/* la carte à trier : comme une carte de jeu, teintée par son type */
-.vote-card {
-  padding: 26px 24px;
-  border: 1px solid rgba(var(--t-rgb), 0.38);
-  border-radius: 28px;
-  background:
-    radial-gradient(120% 70% at 50% 0%, rgba(var(--t-rgb), 0.16), transparent 62%),
-    linear-gradient(170deg, #22110f 0%, #130b0a 100%);
-}
-
-.vote-card.is-front {
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 46px rgba(var(--t-rgb), 0.16);
-}
-
-.vote-card.is-back {
-  transform: translateY(14px) scale(0.95) rotate(-2deg);
-  opacity: 0.6;
-}
-
-.vote-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0;
-  color: var(--c-label);
-  font-size: 13px;
-}
-
-.vote-meta em {
-  color: var(--t);
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-style: italic;
-}
-
-.vote-heat {
-  display: inline-flex;
-  gap: 3px;
-  margin-left: auto;
-}
-
-.vote-heat i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(var(--t-rgb), 0.22);
-}
-
-.vote-heat i.is-on {
-  background: var(--t);
-  box-shadow: 0 0 6px rgba(var(--t-rgb), 0.6);
-}
-
-.vote-card h3,
-.vote-match h3 {
-  margin: 18px 0 12px;
-  font-size: clamp(30px, 8.6vw, 38px);
-  font-weight: 400;
-  line-height: 1.04;
-}
-
-.vote-card p:not(.vote-meta),
-.vote-match p:not(.vote-meta) {
-  font-size: clamp(18px, 5.2vw, 21px);
-  line-height: 1.42;
-}
-
-/* la trace de baiser */
-.vote-lips {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.vote-lips-fill {
-  fill: var(--lipstick);
-}
-
-.vote-lips-line {
-  fill: none;
-  stroke: rgba(60, 0, 10, 0.55);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-
-.vote-lips-crease {
-  fill: none;
-  stroke: rgba(255, 190, 200, 0.28);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-
-/* pendant le geste : un baiser pour oui, un « non » à l'encre */
-.vote-stamp {
-  right: 22px;
-  bottom: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  text-shadow: none;
-}
-
-/* le tampon se pose du côté qui reste à l'écran : à gauche quand la
-   carte part à droite, et inversement */
-.vote-stamp.is-yes {
-  right: auto;
-  left: 22px;
-  display: grid;
-  justify-items: center;
-  width: 118px;
-  transform: rotate(-14deg);
-  filter: drop-shadow(0 0 12px rgba(var(--lipstick-rgb), 0.45));
-  box-shadow: none;
-  text-shadow: none;
-}
-
-.vote-stamp.is-yes b {
-  margin-top: 2px;
-  color: var(--lipstick);
-  font-family: "Kaushan Script", var(--font-serif);
-  font-size: 30px;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.vote-stamp.is-no {
-  left: auto;
-  right: 26px;
-  bottom: 40px;
-  color: rgba(var(--c-text-rgb), 0.7);
-  font-family: "Kaushan Script", var(--font-serif);
-  font-size: 44px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-decoration: line-through;
-  text-decoration-thickness: 3px;
-  transform: rotate(10deg);
-}
-
-/* les deux boutons, le compteur au milieu */
-.vote-buttons {
-  align-items: center;
-  gap: 28px;
-}
-
-.vote-round {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-}
-
-.vote-round span {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  color: var(--c-label);
-  font-family: var(--font-serif);
-  font-size: 15px;
-  font-style: italic;
-}
-
-.vote-round.is-no svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-.vote-round.is-yes {
-  background: radial-gradient(circle at 40% 35%, #f6d3d7, #f0dcd2 60%, #d9c2b6);
-  box-shadow: 0 10px 30px rgba(var(--c-accent-rgb), 0.35);
-}
-
-.vote-round.is-yes .vote-lips {
-  width: 44px;
-}
-
-.vote-count {
-  min-width: 46px;
-  color: var(--c-text);
-  font-family: var(--font-serif);
-  font-size: 30px;
-  font-style: italic;
-  text-align: center;
-}
-
-.vote-count small {
-  margin-left: 2px;
-  color: var(--c-label);
-  font-size: 15px;
-}
-
-.vote-hint {
-  margin-top: 36px;
-  font-family: var(--font-serif);
-  font-size: 14px;
-  font-style: italic;
-  color: var(--c-label);
-}
-
-/* l'attente : le sceau de cire, et les cartes de l'autre */
-.envelope-wax.vote-wax {
-  width: 112px;
-  height: 112px;
-  margin: 40px auto 30px;
-  filter: drop-shadow(0 0 30px rgba(var(--c-accent-rgb), 0.35));
-}
-
-.envelope-wax.vote-wax i::after {
-  font-size: 50px;
-}
-
-.vote-partner {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  color: var(--c-label);
-  font-family: var(--font-serif);
-  font-size: 16px;
-  font-style: italic;
-}
-
-.vote-minis {
-  display: flex;
-  gap: 8px;
-}
-
-.vote-minis i {
-  width: 26px;
-  height: 36px;
-  border: 1px solid rgba(227, 192, 143, 0.28);
-  border-radius: 6px;
-  background: #1a0c0b;
-  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
-}
-
-.vote-minis i.is-done {
-  border-color: rgba(var(--c-accent-rgb), 0.7);
-  background: linear-gradient(160deg, #5a1a28, #2a0a11);
-  box-shadow: 0 0 12px rgba(var(--c-accent-rgb), 0.35);
-}
-
-/* la révélation : la carte commune, deux baisers dans le coin */
-.vote-match {
-  position: relative;
-  padding: 26px 24px 28px;
-  border: 1px solid rgba(var(--t-rgb), 0.55);
-  border-radius: 28px;
-  background:
-    radial-gradient(120% 70% at 50% 0%, rgba(var(--t-rgb), 0.2), transparent 62%),
-    linear-gradient(170deg, #26120f 0%, #130b0a 100%);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 50px rgba(var(--t-rgb), 0.24);
-}
-
-.vote-ribbon {
-  margin-bottom: 14px;
-  color: var(--c-duel-soft);
-  font-family: var(--font-serif);
-  font-size: 17px;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.vote-kisses {
-  position: absolute;
-  top: -22px;
-  right: 14px;
-  display: flex;
-  width: 120px;
-}
-
-.vote-kisses .vote-lips {
-  width: 64px;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
-  animation: voteKiss 0.5s 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-
-.vote-kisses .vote-lips:first-child {
-  transform: rotate(-16deg);
-}
-
-.vote-kisses .vote-lips:last-child {
-  margin-left: -18px;
-  transform: rotate(12deg) translateY(10px);
-  animation-delay: 0.8s;
-}
-
-@keyframes voteKiss {
-  from { opacity: 0; scale: 1.8; }
-  to { opacity: 1; scale: 1; }
-}
-
-/* aucune envie commune : cinq dos de carte, éteints */
-.vote-empty i {
-  border-radius: 8px;
-  border-color: rgba(227, 192, 143, 0.2);
-  background: linear-gradient(160deg, #1f0c0d, #120809);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vote-kisses .vote-lips {
-    animation: none;
-  }
 }
