@@ -432,3 +432,170 @@
 .liked-ribbon i {
   font-style: normal;
 }
+
+/* =========================================================
+   REFONTE : sobre, la teinte du type sur la carte
+   (data-type → --type / --type-rgb, défini dans identity.css)
+   ========================================================= */
+
+.vote-pill,
+.vote-kicker,
+.vote-ribbon {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.vote-pill {
+  padding: 0;
+  border: 0;
+  font-size: 15px;
+  color: var(--c-text-soft);
+}
+
+.vote-kicker {
+  font-size: 17px;
+}
+
+.vote-cta,
+.vote-ghost {
+  border-radius: 999px;
+}
+
+.vote-cta {
+  color: var(--c-on-accent);
+}
+
+.vote-fan i::after {
+  content: "P";
+  font-size: 40px;
+  font-style: normal;
+  letter-spacing: 0;
+}
+
+/* la carte, teintée par son type */
+.vote-card.is-front,
+.vote-match {
+  --t: var(--type, var(--c-accent));
+  --t-rgb: var(--type-rgb, var(--c-accent-rgb));
+  border-color: rgba(var(--t-rgb), 0.38);
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgba(var(--t-rgb), 0.16), transparent 60%),
+    linear-gradient(165deg, #1c1014 0%, #110a0d 100%);
+}
+
+.vote-card.is-front {
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+
+.vote-match {
+  box-shadow: 0 0 46px rgba(var(--t-rgb), 0.22);
+}
+
+.vote-card.is-back {
+  background: linear-gradient(165deg, #1a1013 0%, #100a0c 100%);
+}
+
+.vote-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--c-text-soft);
+}
+
+.vote-chip b {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--t);
+}
+
+.vote-card h3,
+.vote-match h3 {
+  font-size: clamp(28px, 8vw, 34px);
+}
+
+/* oui / non : un mot, qui apparaît avec le geste */
+.vote-stamp {
+  top: auto;
+  bottom: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  transform: none;
+  pointer-events: none;
+}
+
+.vote-stamp.is-yes {
+  right: auto;
+  left: 24px;
+  color: var(--c-accent-soft);
+  text-shadow: none;
+  box-shadow: none;
+}
+
+.vote-stamp.is-no {
+  left: auto;
+  right: 24px;
+  color: var(--c-muted);
+  transform: none;
+}
+
+.vote-buttons {
+  gap: 12px;
+}
+
+.vote-round {
+  flex: 1;
+  max-width: 170px;
+  width: auto;
+  height: 56px;
+  border-radius: 999px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-style: italic;
+}
+
+.vote-round.is-yes {
+  color: var(--c-on-accent);
+  box-shadow: 0 10px 30px rgba(var(--c-accent-rgb), 0.3);
+}
+
+/* l'attente : un P en Bodoni dans un cercle fin */
+.vote-seal {
+  width: 96px;
+  height: 96px;
+  border: 1px solid rgba(var(--c-accent-rgb), 0.55);
+  background: transparent;
+  box-shadow: none;
+  font-size: 44px;
+  font-style: normal;
+  color: var(--c-accent);
+}
+
+.vote-dot {
+  background: var(--c-accent);
+  box-shadow: none;
+}
+
+.vote-ribbon {
+  font-size: 16px;
+  color: var(--c-duel);
+}
