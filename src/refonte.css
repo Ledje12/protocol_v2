@@ -685,6 +685,189 @@
 }
 
 
+/* titres de rubrique en Bodoni italique, sans capitales */
+.library-intro .kicker,
+.library-filter-label {
+  font-family: var(--font-serif) !important;
+  font-size: 18px !important;
+  font-style: italic;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  color: var(--c-accent) !important;
+}
+
+.library-filter-label {
+  font-size: 16px !important;
+  color: var(--c-text-soft) !important;
+}
+
+/* une catégorie ouverte : son nom en grand, à la place du titre */
+.library-category-head h2 {
+  margin: 6px 0 0 !important;
+  font-family: var(--font-serif) !important;
+  font-size: clamp(38px, 11vw, 50px) !important;
+  font-weight: 400 !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.01em;
+}
+
+.library-category-back {
+  font-family: var(--font-serif) !important;
+  font-size: 16px !important;
+  font-style: italic;
+  color: var(--c-text-soft) !important;
+}
+
+/* les cartes de la liste : comme en partie, teintées par leur type */
+.library-card {
+  --t: var(--type, var(--c-accent));
+  --t-rgb: var(--type-rgb, var(--c-accent-rgb));
+  padding: 20px 20px 16px !important;
+  border: 1px solid rgba(var(--t-rgb), 0.32) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(110% 70% at 0% 0%, rgba(var(--t-rgb), 0.16), transparent 65%),
+    linear-gradient(170deg, #1a0f13 0%, #100a0c 100%) !important;
+  box-shadow: none !important;
+}
+
+.library-card-accent {
+  display: none !important;
+}
+
+.library-card-type {
+  display: inline-block;
+  font-family: var(--font-serif) !important;
+  font-size: 18px !important;
+  font-style: italic;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: lowercase !important;
+  color: var(--t) !important;
+}
+
+.library-card-type::first-letter,
+.card-face .card-type::first-letter {
+  text-transform: uppercase;
+}
+
+.library-card-personal-badge,
+.library-card-id,
+.library-card-for-me {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  color: var(--c-muted) !important;
+  border: 0 !important;
+  background: none !important;
+  padding: 0 !important;
+}
+
+.library-card-title {
+  font-size: 26px !important;
+}
+
+.library-card-prompt {
+  font-family: var(--font-serif) !important;
+  font-size: 17px !important;
+  font-style: italic;
+  line-height: 1.4 !important;
+  color: var(--c-text-soft) !important;
+}
+
+.library-card-intensity span.is-active {
+  background: var(--t) !important;
+}
+
+/* la fiche d'une carte : la carte elle-même, pleine, centrée */
+.card-face {
+  --t: var(--type, var(--c-accent));
+  --t-rgb: var(--type-rgb, var(--c-accent-rgb));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  min-height: clamp(320px, 50dvh, 540px);
+  margin: 4px 0 18px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  border: 1px solid rgba(var(--t-rgb), 0.4);
+  border-radius: 28px;
+  background:
+    radial-gradient(110% 55% at 50% 0%, rgba(var(--t-rgb), 0.22), transparent 70%),
+    radial-gradient(90% 50% at 50% 100%, rgba(var(--t-rgb), 0.1), transparent 70%),
+    linear-gradient(170deg, #1d1015 0%, #100a0d 100%);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+
+.card-face .card-meta-top {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+
+.card-face {
+  position: relative;
+}
+
+.card-face .card-type {
+  display: inline-block;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-family: var(--font-serif) !important;
+  font-size: 20px !important;
+  font-style: italic;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: lowercase !important;
+  color: var(--t) !important;
+}
+
+.card-face .card-number {
+  display: none;
+}
+
+.card-face .card-title {
+  margin: 0 !important;
+  font-size: clamp(34px, 10vw, 46px) !important;
+  line-height: 1.06 !important;
+}
+
+.card-face .card-prompt {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font-size: clamp(19px, 5.2vw, 22px) !important;
+  font-style: italic;
+  line-height: 1.45 !important;
+}
+
+.card-face .card-prompt::before {
+  display: none !important;
+}
+
+.card-face .card-facts {
+  position: absolute;
+  bottom: 22px;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  margin: 0 !important;
+}
+
+.card-extras-detail {
+  justify-content: center;
+}
+
+
 /* ---------------------------------------------------------
    6. RÉGLAGES : une liste sobre, sans boîtes
    --------------------------------------------------------- */
@@ -968,4 +1151,37 @@
 .vote-card .vote-body p,
 .vote-match .vote-body p {
   font-size: clamp(18px, 4.8vw, 21px);
+}
+
+/* BIBLIOTHÈQUE : sans liseré lumineux ; dans une catégorie, son nom
+   passe avant la recherche ; la fiche remplit les grands écrans */
+.library-card::before,
+.library-card::after {
+  content: none !important;
+}
+
+.library-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.library-category-head {
+  order: -1;
+  margin-bottom: 14px;
+}
+
+.card-face {
+  min-height: clamp(320px, 60dvh, 640px);
+}
+
+@media (max-height: 700px) {
+  .card-face {
+    min-height: 0;
+    gap: 14px;
+    padding: 56px 20px 52px;
+  }
+}
+
+.card-propose {
+  box-shadow: none !important;
 }

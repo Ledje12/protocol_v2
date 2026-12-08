@@ -1353,6 +1353,9 @@ export default function CardScreen({
 
       <section className="card-content">
 
+        {/* la carte elle-même, à la couleur de son type, comme en partie */}
+        <div className="card-face" data-type={card.type}>
+
         <div className="card-meta-top">
 
           <span className="card-type">
@@ -1422,6 +1425,8 @@ export default function CardScreen({
               </span>
             </>
           )}
+        </div>
+
         </div>
 
         {/* photos de la carte (album) et ton avis, privé :
