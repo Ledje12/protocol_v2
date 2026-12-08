@@ -832,10 +832,12 @@ export default function LibraryScreen({
             INTRO
             ========================================= */}
 
+        {/* dans une catégorie, son nom remplace le grand titre */}
+        {!(families && selectedCategory && !isSearching) && (
         <section className="library-intro">
 
           <p className="kicker">
-            BIBLIOTHÈQUE
+            Bibliothèque
           </p>
 
           <h1>
@@ -854,6 +856,7 @@ export default function LibraryScreen({
           </p>
 
         </section>
+        )}
 
 
         {/* =========================================
@@ -912,7 +915,7 @@ export default function LibraryScreen({
           <>
           {families && (
             <FilterRow
-              label="STYLE"
+              label="Style"
               options={STYLE_FILTERS}
               selected={selectedStyle ? [selectedStyle] : []}
               onChange={(values) =>
@@ -925,14 +928,14 @@ export default function LibraryScreen({
           )}
 
           <FilterRow
-            label="TYPE"
+            label="Type"
             options={TYPE_FILTERS}
             selected={selectedTypes}
             onChange={setSelectedTypes}
           />
 
           <FilterRow
-            label="INTENSITÉ"
+            label="Intensité"
             options={INTENSITY_FILTERS}
             selected={selectedIntensities}
             onChange={setSelectedIntensities}
@@ -1109,6 +1112,7 @@ export default function LibraryScreen({
                   <button
                     key={card.id}
                     type="button"
+                    data-type={card.type}
                     className={
                       `library-card ` +
                       `library-card-${card.type} ` +
@@ -1143,7 +1147,7 @@ export default function LibraryScreen({
                           "custom" && (
 
                           <span className="library-card-personal-badge">
-                            PERSO
+                            perso
                           </span>
 
                         )}
