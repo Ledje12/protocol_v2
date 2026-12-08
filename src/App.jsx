@@ -367,17 +367,18 @@ function App() {
 
   const navigate = (
     path,
-    replace = false
+    replace = false,
+    state = {}
   ) => {
     if (replace) {
       window.history.replaceState(
-        {},
+        state,
         "",
         path
       );
     } else {
       window.history.pushState(
-        {},
+        state,
         "",
         path
       );
@@ -860,8 +861,12 @@ function App() {
               : "";
 
 
+          // retour depuis la carte : on revient à l'entrée précédente
+          // de l'historique, catégorie ouverte comprise
           navigate(
-            `/card/${cardId}${query}`
+            `/card/${cardId}${query}`,
+            false,
+            { fromLibrary: true }
           );
 
         }}
@@ -906,7 +911,9 @@ function App() {
         }
 
         onBack={() =>
-          navigate(
+          window.history.state?.fromLibrary
+            ? window.history.back()
+            : navigate(
             route.from ===
               "invitations"
               ? "/invitations"
