@@ -24,6 +24,12 @@
   padding-bottom: var(--nav-space);
 }
 
+/* une page courte (invitations vides…) ne défile pas : sa hauteur
+   minimale laisse la place de la barre du bas au lieu de s'y ajouter */
+.with-bottom-nav > main:not(.protocol-home-page):not(.messages-page) {
+  min-height: calc(100dvh - var(--nav-space)) !important;
+}
+
 /* l'accueil et les messages gèrent eux-mêmes leur hauteur */
 .with-bottom-nav:has(.protocol-home-page),
 .with-bottom-nav:has(.messages-page) {
@@ -790,8 +796,11 @@
   justify-content: center;
   align-items: center;
   gap: 18px;
-  min-height: clamp(320px, 50dvh, 540px);
-  margin: 4px 0 18px;
+  /* la carte prend la place qui reste entre l'en-tête et ses boutons :
+     jamais de défilement, quel que soit le téléphone */
+  flex: 1 1 auto;
+  min-height: 260px;
+  margin: 0;
   padding: 28px 24px 24px;
   text-align: center;
   border: 1px solid rgba(var(--t-rgb), 0.4);
@@ -1170,13 +1179,20 @@
   margin-bottom: 14px;
 }
 
-.card-face {
-  min-height: clamp(320px, 60dvh, 640px);
+
+/* sous la carte : ses icônes, puis un vrai écart avant « Proposer » */
+.card-page .card-extras-detail {
+  flex-shrink: 0;
+  margin: 16px 0 28px !important;
+}
+
+.card-page .card-face ~ .card-propose,
+.card-page .card-content > .card-propose {
+  margin-top: 0 !important;
 }
 
 @media (max-height: 700px) {
   .card-face {
-    min-height: 0;
     gap: 14px;
     padding: 56px 20px 52px;
   }
@@ -1184,4 +1200,32 @@
 
 .card-propose {
   box-shadow: none !important;
+}
+
+.scene-preview-heading span,
+.scene-preview-heading strong {
+  font-family: var(--font-serif) !important;
+  font-size: 17px !important;
+  font-style: italic;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+}
+
+.scene-preview-heading span {
+  color: var(--c-text-soft) !important;
+}
+
+.scene-preview-heading strong {
+  color: var(--c-muted) !important;
+}
+
+/* PARTIE : la marge de la barre du bas n'est comptée qu'une fois (par
+   la page) ; la section et les boutons l'ajoutaient chacun en plus */
+.play-page .play {
+  padding-bottom: 14px !important;
+}
+
+.play-page .play-bottom {
+  padding-bottom: 0 !important;
 }

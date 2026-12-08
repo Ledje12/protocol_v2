@@ -1481,7 +1481,7 @@ export default function CardScreen({
 
               <div className="scene-preview-heading">
                 <span>
-                  DÉROULÉ
+                  Déroulé
                 </span>
 
                 <strong>
