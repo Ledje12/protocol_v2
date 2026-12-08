@@ -539,6 +539,104 @@
   display: none;
 }
 
+/* mission et envie : deux mots sur une seule ligne, plus deux bandeaux */
+.play-page .play-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 18px;
+  margin: 2px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.play-page .play-tools .bonus-panel {
+  display: contents;
+}
+
+.play-page .play-tools .mission-toggle,
+.play-page .play-tools .bonus-toggle {
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 6px 0 !important;
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 8px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.play-page .play-tools .bonus-toggle {
+  margin-left: auto !important;
+}
+
+.play-page .play-tools .mission-toggle-label,
+.play-page .play-tools .bonus-toggle-label {
+  font-family: var(--font-serif) !important;
+  font-size: 18px !important;
+  font-style: italic;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.play-page .play-tools .mission-toggle-label {
+  color: var(--c-text) !important;
+}
+
+.play-page .play-tools .bonus-toggle-label {
+  color: var(--c-duel) !important;
+}
+
+.play-page .play-tools .mission-toggle-meta,
+.play-page .play-tools .bonus-toggle-meta {
+  font-family: var(--font-sans) !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  color: var(--c-muted) !important;
+}
+
+.play-page .play-tools .bonus-toggle[aria-expanded="true"] .bonus-toggle-label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+/* le tiroir de l'envie s'ouvre sous la ligne, par-dessus la carte */
+.play-page .play-tools {
+  position: relative;
+  z-index: 40;
+}
+
+.play-page .play-tools:has(.bonus-panel-open)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(var(--c-bg-rgb), 0.66);
+  pointer-events: none;
+}
+
+/* les boutons de jeu : plus de halo néon */
+.play-page button.primary,
+.private-reader-sheet button.primary {
+  box-shadow: none !important;
+}
+
+/* la fiche privée (mission) : titres en Bodoni italique, sans capitales */
+.private-reader-sheet > .kicker {
+  font-family: var(--font-serif) !important;
+  font-size: 18px !important;
+  font-style: italic;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+}
+
 
 /* ---------------------------------------------------------
    5. BIBLIOTHÈQUE : un sommaire

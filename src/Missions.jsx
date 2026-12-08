@@ -231,7 +231,7 @@ export function SecretMission({ supabase, code, game, singleDevice, names }) {
         }
       >
         <span className="mission-toggle-label">
-          {singleDevice ? "MISSIONS SECRÈTES" : "MISSION SECRÈTE"}
+          {singleDevice ? "Missions secrètes" : "Ma mission"}
         </span>
         <span className="mission-toggle-meta">
           {!singleDevice && states[players[0]]?.done ? "Réussie ✓" : "Relire"}
@@ -239,7 +239,7 @@ export function SecretMission({ supabase, code, game, singleDevice, names }) {
       </button>
 
       {choosing && (
-        <MissionSheet kicker="MISSIONS SECRÈTES" label="Choisir sa mission">
+        <MissionSheet kicker="Missions secrètes" label="Choisir sa mission">
           <h2>Qui veut relire sa mission ?</h2>
           <div className="mission-choose">
             {players.map((player) => (
@@ -263,7 +263,7 @@ export function SecretMission({ supabase, code, game, singleDevice, names }) {
 
       {open && state && (
         <MissionSheet
-          kicker={open.mode === "briefing" ? "TA MISSION SECRÈTE" : "MISSION SECRÈTE"}
+          kicker={open.mode === "briefing" ? "Ta mission secrète" : "Mission secrète"}
           label="Mission secrète"
         >
           {!open.ready ? (
@@ -364,7 +364,7 @@ function MissionReveal({ supabase, code, game, onDone }) {
   }
 
   return (
-    <MissionSheet kicker="LES MISSIONS SECRÈTES" label="Les missions secrètes">
+    <MissionSheet kicker="Les missions secrètes" label="Les missions secrètes">
       <h2>Ce que vous cachiez.</h2>
 
       <div className="envelope-list">
