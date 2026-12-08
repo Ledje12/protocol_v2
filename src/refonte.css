@@ -478,12 +478,14 @@
 }
 
 .play-page .game-card {
-  flex: 0 0 auto !important;
+  /* la carte prend toute la hauteur jusqu'aux boutons, sur tous les
+     téléphones (17 Pro Max compris) ; le texte se pose au centre */
+  flex: 1 1 auto !important;
   min-height: clamp(260px, 40dvh, 440px) !important;
 
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
 
   border-radius: 28px !important;
   border: 1px solid rgba(var(--type-rgb, var(--c-accent-rgb)), 0.42) !important;
@@ -497,7 +499,8 @@
   box-shadow: 0 0 60px rgba(var(--type-rgb, var(--c-accent-rgb)), 0.14) !important;
 }
 
-/* duel et scène ont leurs boutons sous la carte : elle reste à sa taille */
+/* duel et scène ont leurs boutons sous la carte : elle peut rétrécir,
+   mais grandit quand il y a la place */
 .play-page .game-card-duel,
 .play-page .game-card-scene {
   min-height: 0 !important;
@@ -508,7 +511,7 @@
 }
 
 .play-page .game-card .kicker {
-  font-size: clamp(36px, 11vw, 48px) !important;
+  font-size: clamp(36px, 11vw, 54px) !important;
   line-height: 1 !important;
   letter-spacing: -0.02em !important;
   margin-bottom: 16px !important;
@@ -537,6 +540,104 @@
 
 .play-page > .footer {
   display: none;
+}
+
+/* mission et envie : deux mots sur une seule ligne, plus deux bandeaux */
+.play-page .play-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 18px;
+  margin: 2px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.play-page .play-tools .bonus-panel {
+  display: contents;
+}
+
+.play-page .play-tools .mission-toggle,
+.play-page .play-tools .bonus-toggle {
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 6px 0 !important;
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 8px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.play-page .play-tools .bonus-toggle {
+  margin-left: auto !important;
+}
+
+.play-page .play-tools .mission-toggle-label,
+.play-page .play-tools .bonus-toggle-label {
+  font-family: var(--font-serif) !important;
+  font-size: 18px !important;
+  font-style: italic;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.play-page .play-tools .mission-toggle-label {
+  color: var(--c-text) !important;
+}
+
+.play-page .play-tools .bonus-toggle-label {
+  color: var(--c-duel) !important;
+}
+
+.play-page .play-tools .mission-toggle-meta,
+.play-page .play-tools .bonus-toggle-meta {
+  font-family: var(--font-sans) !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  color: var(--c-muted) !important;
+}
+
+.play-page .play-tools .bonus-toggle[aria-expanded="true"] .bonus-toggle-label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+/* le tiroir de l'envie s'ouvre sous la ligne, par-dessus la carte */
+.play-page .play-tools {
+  position: relative;
+  z-index: 40;
+}
+
+.play-page .play-tools:has(.bonus-panel-open)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(var(--c-bg-rgb), 0.66);
+  pointer-events: none;
+}
+
+/* les boutons de jeu : plus de halo néon */
+.play-page button.primary,
+.private-reader-sheet button.primary {
+  box-shadow: none !important;
+}
+
+/* la fiche privée (mission) : titres en Bodoni italique, sans capitales */
+.private-reader-sheet > .kicker {
+  font-family: var(--font-serif) !important;
+  font-size: 18px !important;
+  font-style: italic;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
 }
 
 
@@ -647,7 +748,8 @@
 /* l'arche, son cadre doré */
 .mirror {
   justify-self: center;
-  width: min(100%, 320px);
+  /* grandit avec la hauteur de l'écran (17 Pro Max), jamais moins de 320 */
+  width: min(100%, max(320px, 44dvh));
   aspect-ratio: 0.84;
   padding: 6px;
   border-radius: 50% 50% 30px 30px / 36% 36% 30px 30px;
@@ -659,6 +761,7 @@
 
 .mirror-glass {
   position: relative;
+  container-type: inline-size;
   display: grid;
   place-items: center;
   height: 100%;
@@ -685,6 +788,8 @@
 .mirror-input {
   font-family: "Kaushan Script", var(--font-serif);
   font-size: clamp(25px, 7.4vw, 31px);
+  /* l'écriture suit la taille du miroir */
+  font-size: clamp(25px, 10cqi, 40px);
   line-height: 1.22;
   color: var(--lipstick);
   text-align: center;
@@ -742,7 +847,7 @@
 /* pour écrire, un miroir moins haut : le bouton reste à l'écran */
 .mirror.is-writing,
 .mirror.is-misting {
-  width: min(100%, 290px);
+  width: min(100%, max(290px, 38dvh));
   aspect-ratio: 1;
 }
 
@@ -837,4 +942,30 @@
     animation-duration: 0.01s;
     animation-delay: 0s;
   }
+}
+
+/* PARTIE : le contenu de la carte centré, comme au vote */
+.play-page .game-card {
+  text-align: center;
+  align-items: stretch;
+}
+
+.play-page .game-card .scene-progress {
+  justify-content: center;
+}
+
+.play-page .game-card .card-prompt,
+.play-page .game-card .card-prompt-short {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.vote-card .vote-body h3,
+.vote-match .vote-body h3 {
+  font-size: clamp(32px, 9.4vw, 46px);
+}
+
+.vote-card .vote-body p,
+.vote-match .vote-body p {
+  font-size: clamp(18px, 4.8vw, 21px);
 }

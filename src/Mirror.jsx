@@ -106,13 +106,13 @@ export function MirrorFog({ onClear }) {
   };
 
   // un coup de doigt : des touches rondes, bords doux, le long du geste
-  const dab = (context, x, y) => {
-    const soft = context.createRadialGradient(x, y, BRUSH * 0.35, x, y, BRUSH);
+  const dab = (context, x, y, brush) => {
+    const soft = context.createRadialGradient(x, y, brush * 0.35, x, y, brush);
     soft.addColorStop(0, "rgba(0, 0, 0, 1)");
     soft.addColorStop(1, "rgba(0, 0, 0, 0)");
     context.fillStyle = soft;
     context.beginPath();
-    context.arc(x, y, BRUSH, 0, Math.PI * 2);
+    context.arc(x, y, brush, 0, Math.PI * 2);
     context.fill();
   };
 
@@ -124,13 +124,16 @@ export function MirrorFog({ onClear }) {
     const context = canvas.getContext("2d");
 
     context.globalCompositeOperation = "destination-out";
+    // le doigt couvre la même part du miroir, petit ou grand
+    const brush = Math.max(BRUSH, box.width * 0.1);
     const steps = Math.max(1, Math.ceil(Math.hypot(point.x - from.x, point.y - from.y) / 6));
 
     for (let i = 1; i <= steps; i += 1) {
       dab(
         context,
         from.x + ((point.x - from.x) * i) / steps,
-        from.y + ((point.y - from.y) * i) / steps
+        from.y + ((point.y - from.y) * i) / steps,
+        brush
       );
     }
 

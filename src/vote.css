@@ -691,3 +691,21 @@
     animation: none;
   }
 }
+
+/* grands téléphones : la carte prend la hauteur disponible */
+.vote-stack {
+  max-height: none;
+}
+
+.vote-flip {
+  flex: 1 1 auto;
+  display: flex;
+}
+
+.vote-flip-inner {
+  flex: 1;
+}
+
+.vote-match {
+  min-height: 340px;
+}

@@ -2459,8 +2459,10 @@ async function handleSceneRead() {
 
 
     {/* =====================================
-        MISSION SECRÈTE (si activée)
+        MISSION SECRÈTE ET ENVIE : une seule ligne
         ===================================== */}
+
+    <div className="play-tools">
 
     <SecretMission
       supabase={supabase}
@@ -2486,6 +2488,7 @@ async function handleSceneRead() {
       <button
         type="button"
         className="bonus-toggle"
+        aria-expanded={showBonuses}
         onClick={() =>
           setShowBonuses(
             (current) => !current
@@ -2493,7 +2496,7 @@ async function handleSceneRead() {
         }
       >
         <span className="bonus-toggle-label">
-          L’ENVIE
+          L’envie
         </span>
 
         <span className="bonus-toggle-meta">
@@ -2508,13 +2511,6 @@ async function handleSceneRead() {
             </>
           )}
 
-          <span className="bonus-toggle-dot">
-            ·
-          </span>
-
-          {showBonuses
-            ? "FERMER"
-            : "OUVRIR"}
         </span>
       </button>
 
@@ -2574,6 +2570,8 @@ async function handleSceneRead() {
           </p>
         </div>
       )}
+    </div>
+
     </div>
 
 
