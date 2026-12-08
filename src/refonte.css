@@ -478,12 +478,14 @@
 }
 
 .play-page .game-card {
-  flex: 0 0 auto !important;
+  /* la carte prend toute la hauteur jusqu'aux boutons, sur tous les
+     téléphones (17 Pro Max compris) ; le texte se pose au centre */
+  flex: 1 1 auto !important;
   min-height: clamp(260px, 40dvh, 440px) !important;
 
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
 
   border-radius: 28px !important;
   border: 1px solid rgba(var(--type-rgb, var(--c-accent-rgb)), 0.42) !important;
@@ -497,7 +499,8 @@
   box-shadow: 0 0 60px rgba(var(--type-rgb, var(--c-accent-rgb)), 0.14) !important;
 }
 
-/* duel et scène ont leurs boutons sous la carte : elle reste à sa taille */
+/* duel et scène ont leurs boutons sous la carte : elle peut rétrécir,
+   mais grandit quand il y a la place */
 .play-page .game-card-duel,
 .play-page .game-card-scene {
   min-height: 0 !important;
@@ -508,7 +511,7 @@
 }
 
 .play-page .game-card .kicker {
-  font-size: clamp(36px, 11vw, 48px) !important;
+  font-size: clamp(36px, 11vw, 54px) !important;
   line-height: 1 !important;
   letter-spacing: -0.02em !important;
   margin-bottom: 16px !important;
@@ -745,7 +748,8 @@
 /* l'arche, son cadre doré */
 .mirror {
   justify-self: center;
-  width: min(100%, 320px);
+  /* grandit avec la hauteur de l'écran (17 Pro Max), jamais moins de 320 */
+  width: min(100%, max(320px, 44dvh));
   aspect-ratio: 0.84;
   padding: 6px;
   border-radius: 50% 50% 30px 30px / 36% 36% 30px 30px;
@@ -757,6 +761,7 @@
 
 .mirror-glass {
   position: relative;
+  container-type: inline-size;
   display: grid;
   place-items: center;
   height: 100%;
@@ -783,6 +788,8 @@
 .mirror-input {
   font-family: "Kaushan Script", var(--font-serif);
   font-size: clamp(25px, 7.4vw, 31px);
+  /* l'écriture suit la taille du miroir */
+  font-size: clamp(25px, 10cqi, 40px);
   line-height: 1.22;
   color: var(--lipstick);
   text-align: center;
@@ -840,7 +847,7 @@
 /* pour écrire, un miroir moins haut : le bouton reste à l'écran */
 .mirror.is-writing,
 .mirror.is-misting {
-  width: min(100%, 290px);
+  width: min(100%, max(290px, 38dvh));
   aspect-ratio: 1;
 }
 
@@ -935,4 +942,30 @@
     animation-duration: 0.01s;
     animation-delay: 0s;
   }
+}
+
+/* PARTIE : le contenu de la carte centré, comme au vote */
+.play-page .game-card {
+  text-align: center;
+  align-items: stretch;
+}
+
+.play-page .game-card .scene-progress {
+  justify-content: center;
+}
+
+.play-page .game-card .card-prompt,
+.play-page .game-card .card-prompt-short {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.vote-card .vote-body h3,
+.vote-match .vote-body h3 {
+  font-size: clamp(32px, 9.4vw, 46px);
+}
+
+.vote-card .vote-body p,
+.vote-match .vote-body p {
+  font-size: clamp(18px, 4.8vw, 21px);
 }
