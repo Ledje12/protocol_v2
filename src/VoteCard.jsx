@@ -5,12 +5,15 @@ import "./vote.css";
 import { fillNames } from "./personalise.js";
 import { playSound } from "./sounds.js";
 
-/* Carte « Oui / Non » : cinq cartes, chacun dit oui ou non en secret,
-   sur son téléphone. Une seule envie commune est tirée et arrivera
-   dans les tours qui viennent. Les réponses partent une à une au
-   serveur (définitives) ; l'autre ne voit que l'avancée. */
+/* Carte « Oui / Non », en carte du soir : cinq envies imprimées comme
+   un menu. Chacun, en secret sur son téléphone, raye du doigt celles
+   qu'il ne veut pas ; le reste vaut oui. Une seule envie commune est
+   tirée et arrivera dans les tours qui viennent. Les réponses partent
+   au serveur à la validation (définitives) ; l'autre ne voit que
+   l'avancée. */
 
-const SWIPE = 90;
+// part du trait à tracer pour que la ligne soit rayée
+const STRIKE_DONE = 0.5;
 
 // un résultat « vu » par vote (deux votes par partie)
 const seenKey = (gameId, round) => `protocol_vote_seen_${gameId}_${round || 1}`;
@@ -24,6 +27,120 @@ const wasSeen = (gameId, round) => {
 };
 
 const TYPE_NAMES = { action: "Action", scene: "Scène", truth: "Vérité", duel: "Duel" };
+
+/* Un trait de crayon un peu tremblé, propre à chaque ligne. */
+const strokePath = (seed) => {
+  const points = [];
+  for (let i = 0; i <= 10; i += 1) {
+    const x = i * 10;
+    const y = 6 + Math.sin(i * 1.9 + seed * 2.3) * 1.3 + (i / 10 - 0.5) * (seed % 2 ? 1.6 : -1.6);
+    points.push(`${x.toFixed(1)} ${y.toFixed(2)}`);
+  }
+  return `M${points.join(" L")}`;
+};
+
+function Stroke({ seed, progress, drawing }) {
+  return (
+    <svg className="menu-stroke" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d={strokePath(seed)}
+        pathLength="1"
+        style={{
+          strokeDashoffset: 1 - progress,
+          transition: drawing ? "none" : "stroke-dashoffset 0.28s ease",
+        }}
+      />
+    </svg>
+  );
+}
+
+/* Une ligne du menu : on la raye en glissant le doigt de gauche à
+   droite ; une ligne rayée se rétablit d'une touche. */
+function MenuLine({ card, struck, locked, meta, prompt, onStrike }) {
+  const startRef = useRef(null);
+  const [drag, setDrag] = useState(null);
+
+  const progress = drag !== null ? drag : struck ? 1 : 0;
+
+  const onDown = (event) => {
+    if (locked) return;
+    startRef.current = { x: event.clientX, y: event.clientY, width: event.currentTarget.offsetWidth };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const onMove = (event) => {
+    const start = startRef.current;
+    if (!start || struck) return;
+    const dx = event.clientX - start.x;
+    if (drag === null && Math.abs(dx) < 8) return;
+    setDrag(Math.max(0, Math.min(1, dx / (start.width * 0.8))));
+  };
+
+  const onUp = (event) => {
+    const start = startRef.current;
+    startRef.current = null;
+    if (!start) return;
+    const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+
+    if (struck) {
+      if (moved < 10) onStrike(false);
+    } else if (drag !== null && drag >= STRIKE_DONE) {
+      onStrike(true);
+      navigator.vibrate?.(8);
+    }
+    setDrag(null);
+  };
+
+  const onCancel = () => {
+    startRef.current = null;
+    setDrag(null);
+  };
+
+  const classes = ["menu-item"];
+  if (struck) classes.push("is-struck");
+  if (locked) classes.push("is-locked");
+
+  return (
+    <li
+      className={classes.join(" ")}
+      data-type={card.type}
+      role="checkbox"
+      aria-checked={!struck}
+      aria-disabled={locked || undefined}
+      aria-label={`${card.title} : ${struck ? "non" : "oui"}`}
+      tabIndex={locked ? -1 : 0}
+      onPointerDown={onDown}
+      onPointerMove={onMove}
+      onPointerUp={onUp}
+      onPointerCancel={onCancel}
+      onKeyDown={(event) => {
+        if (!locked && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          onStrike(!struck);
+        }
+      }}
+    >
+      {meta}
+      <h3 className="menu-title">
+        <span>
+          {card.title}
+          <Stroke seed={card.position || 1} progress={progress} drawing={drag !== null} />
+        </span>
+      </h3>
+      <p className="menu-desc">{locked ? "Déjà choisie." : prompt}</p>
+    </li>
+  );
+}
+
+/* Les envies effacées : des lignes sans texte, rayées, qui s'en vont. */
+function Ghosts({ count }) {
+  return Array.from({ length: count }, (_, i) => (
+    <li key={i} className="menu-ghost" style={{ "--i": i }} aria-hidden="true">
+      <i />
+      <Stroke seed={i + 2} progress={1} drawing />
+    </li>
+  ));
+}
 
 export default function VoteCard({
   supabase,
@@ -40,16 +157,17 @@ export default function VoteCard({
 }) {
   const [started, setStarted] = useState(false);
   const [decided, setDecided] = useState({});
+  // lignes rayées, avant validation : `${joueur}-${position}`
+  const [struck, setStruck] = useState({});
   // un seul téléphone : le joueur qui tient le téléphone a confirmé
   const [holder, setHolder] = useState(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const [drag, setDrag] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const [leaving, setLeaving] = useState(null);
   const [seen, setSeen] = useState(() => wasSeen(gameId, vote?.round));
-  const dragStart = useRef(null);
   const soundPlayed = useRef(false);
+  const overlayRef = useRef(null);
+  // chaque écran commence en haut (l'annonce défile sur petit écran)
+  const toTop = () => overlayRef.current?.scrollTo?.(0, 0);
 
   const isDone = vote?.status === "done";
 
@@ -97,15 +215,13 @@ export default function VoteCard({
       }
     );
 
-  const chip = (card) => (
-    <p className="vote-chip">
-      <b>{TYPE_NAMES[card.type] || ""}</b>
-      {[
-        !singleDevice && card.for_player === viewer ? "pour toi" : `pour ${names[card.for_player] || ""}`,
-        card.intensity ? `niveau ${card.intensity}` : "",
-      ]
-        .filter(Boolean)
-        .map((part) => <span key={part}>{part}</span>)}
+  const meta = (card) => (
+    <p className="menu-meta">
+      <em>{TYPE_NAMES[card.type] || ""}</em>
+      <span>
+        {!singleDevice && card.for_player === viewer ? "pour toi" : `pour ${names[card.for_player] || ""}`}
+      </span>
+      {card.intensity ? <span>niveau {card.intensity}</span> : null}
     </p>
   );
 
@@ -118,23 +234,37 @@ export default function VoteCard({
     setSeen(true);
   };
 
+  const menuHead = (title, sub) => (
+    <header className="menu-head">
+      <h2>{title}</h2>
+      <em>{sub}</em>
+    </header>
+  );
+
   let screen;
 
   if (isDone) {
     const match = vote.result === "match" ? vote.card : null;
     screen = match ? (
       <section className="vote-screen" key="match">
-        <p className="vote-kicker">Une envie commune</p>
-        <div className="vote-match" data-type={match.type}>
-          <span className="vote-ribbon">Vous l’avez choisie tous les deux</span>
-          {chip(match)}
-          <h3>{match.title}</h3>
-          <p>{render(match.prompt, match.for_player)}</p>
+        <div className="menu is-reveal">
+          {menuHead("Ce soir", "une envie commune")}
+          <ol className="menu-list">
+            <Ghosts count={Math.max(0, (total || 5) - 1)} />
+            <li className="menu-item is-chosen" data-type={match.type}>
+              <span className="menu-ribbon">Vous l’avez choisie tous les deux</span>
+              {meta(match)}
+              <h3 className="menu-title">
+                <span>{match.title}</span>
+              </h3>
+              <p className="menu-desc">{render(match.prompt, match.for_player)}</p>
+            </li>
+          </ol>
         </div>
         <p className="vote-note">
           C’est la prochaine carte, pour{" "}
           {!singleDevice && match.for_player === viewer ? "toi" : names[match.for_player]}.
-          Les autres, personne ne saura qui les a refusées.
+          Les autres, personne ne saura qui les a rayées.
         </p>
         <button type="button" className="vote-cta" onClick={close}>
           <span>On continue</span>
@@ -143,8 +273,11 @@ export default function VoteCard({
       </section>
     ) : (
       <section className="vote-screen vote-centered" key="none">
-        <div className="vote-empty" aria-hidden="true">
-          {[0, 1, 2, 3, 4].map((i) => <i key={i} />)}
+        <div className="menu is-reveal is-empty">
+          {menuHead("Ce soir", "rien à la carte")}
+          <ol className="menu-list">
+            <Ghosts count={total || 5} />
+          </ol>
         </div>
         <h2>Pas cette fois.</h2>
         <p className="vote-copy">
@@ -158,12 +291,13 @@ export default function VoteCard({
       </section>
     );
   } else {
-    const cards = (vote.cards || []).filter(
-      (card) =>
-        !(singleDevice ? card[`voted_p${voter}`] : card.voted) &&
-        decided[`${voter}-${card.position}`] === undefined
-    );
-    const mineDone = cards.length === 0;
+    const myCards = (vote.cards || []).map((card) => ({
+      card,
+      sent:
+        (singleDevice ? card[`voted_p${voter}`] : card.voted) ||
+        decided[`${voter}-${card.position}`] !== undefined,
+    }));
+    const mineDone = myCards.every(({ sent }) => sent);
     const nobodyStarted = countOf(1) === 0 && countOf(2) === 0;
 
     if (!started && (singleDevice ? nobodyStarted : vote.mine === 0 && Object.keys(decided).length === 0)) {
@@ -177,21 +311,22 @@ export default function VoteCard({
             <br />
             <em>Deux avis.</em>
           </h2>
-          <div className="vote-fan" aria-hidden="true">
-            {[0, 1, 2, 3, 4].map((i) => <i key={i} />)}
+          <div className="menu-cover" aria-hidden="true">
+            <span className="menu-brand">PROTOCOL</span>
+            <b>La carte</b>
+            <em>du soir</em>
           </div>
           <p className="vote-copy">
             {singleDevice
-              ? "Chacun son tour, en secret : le téléphone passe de main en main. À droite pour oui, à gauche pour non."
-              : "Chacun sur son téléphone. À droite pour oui, à gauche pour non."}
+              ? "Chacun son tour, en secret : le téléphone passe de main en main. Raye du doigt ce que tu ne veux pas ; le reste, c’est oui."
+              : "Chacun sur son téléphone. Raye du doigt ce que tu ne veux pas ; le reste, c’est oui."}
           </p>
           <p className="vote-note">
-            Si vous dites oui à la même, l’une d’elles sera tirée au hasard
-            et sera la prochaine carte. Personne ne saura ce que l’autre a
-            refusé.
+            Si vous gardez la même, l’une d’elles sera tirée au hasard et
+            sera la prochaine carte. Personne ne saura ce que l’autre a rayé.
           </p>
-          <button type="button" className="vote-cta" onClick={() => setStarted(true)}>
-            <span>Commencer</span>
+          <button type="button" className="vote-cta" onClick={() => { setStarted(true); toTop(); }}>
+            <span>Ouvrir la carte</span>
             <span aria-hidden="true">→</span>
           </button>
         </section>
@@ -210,8 +345,8 @@ export default function VoteCard({
             {names[3 - voter]}, ne regarde pas : ce qui suit n’est que pour{" "}
             {names[voter]}.
           </p>
-          <button type="button" className="vote-cta" onClick={() => setHolder(voter)}>
-            <span>Voir mes cinq cartes</span>
+          <button type="button" className="vote-cta" onClick={() => { setHolder(voter); toTop(); }}>
+            <span>Ouvrir ma carte</span>
             <span aria-hidden="true">→</span>
           </button>
         </section>
@@ -228,117 +363,91 @@ export default function VoteCard({
           <p className="vote-copy">Même toi, tu ne les reverras pas.</p>
           <span className="vote-partner">
             <span className="vote-dot" aria-hidden="true" />
-            {partnerName} trie encore… {Math.min(vote.partner, total)} / {total}
+            {partnerName} lit encore la carte… {Math.min(vote.partner, total)} / {total}
           </span>
         </section>
       );
     } else {
-      const [top, next] = cards;
-      const done = total - cards.length;
+      const keyOf = (card) => `${voter}-${card.position}`;
+      const struckCount = myCards.filter(({ card, sent }) => !sent && struck[keyOf(card)]).length;
 
-      const decide = async (yes) => {
-        if (sending || !top) return;
+      const validate = async () => {
+        if (sending) return;
         setSending(true);
         setError("");
-        setLeaving(yes ? "yes" : "no");
 
-        const { error: rpcError } = singleDevice
-          ? await supabase.rpc("cast_protocol_vote_as", {
-              p_game_code: code,
-              p_player_no: voter,
-              p_position: top.position,
-              p_yes: yes,
-            })
-          : await supabase.rpc("cast_protocol_vote", {
-              p_game_code: code,
-              p_position: top.position,
-              p_yes: yes,
-            });
+        for (const { card, sent } of myCards) {
+          if (sent) continue;
+          const yes = !struck[keyOf(card)];
+          const { error: rpcError } = singleDevice
+            ? await supabase.rpc("cast_protocol_vote_as", {
+                p_game_code: code,
+                p_player_no: voter,
+                p_position: card.position,
+                p_yes: yes,
+              })
+            : await supabase.rpc("cast_protocol_vote", {
+                p_game_code: code,
+                p_position: card.position,
+                p_yes: yes,
+              });
 
-        setDrag(0);
-        setLeaving(null);
-        setSending(false);
+          if (rpcError && !/already cast/i.test(rpcError.message || "")) {
+            setError("Tes choix ne sont pas tous partis. Réessaie.");
+            setSending(false);
+            onChanged?.();
+            return;
+          }
 
-        if (rpcError && !/already cast/i.test(rpcError.message || "")) {
-          setError("Le choix n’est pas parti. Réessaie.");
-          return;
+          setDecided((current) => ({ ...current, [keyOf(card)]: yes }));
         }
 
-        setDecided((current) => ({ ...current, [`${voter}-${top.position}`]: yes }));
+        setSending(false);
+        toTop();
         onChanged?.();
       };
 
-      const onDown = (event) => {
-        if (sending) return;
-        dragStart.current = event.clientX;
-        setDragging(true);
-        event.currentTarget.setPointerCapture?.(event.pointerId);
-      };
-      const onMove = (event) => {
-        if (dragStart.current === null) return;
-        setDrag(event.clientX - dragStart.current);
-      };
-      const onUp = () => {
-        if (dragStart.current === null) return;
-        dragStart.current = null;
-        setDragging(false);
-        if (drag > SWIPE) decide(true);
-        else if (drag < -SWIPE) decide(false);
-        else setDrag(0);
-      };
-
-      const offset = leaving === "yes" ? 480 : leaving === "no" ? -480 : drag;
-
       screen = (
-        <section className="vote-screen" key="swipe">
-          <div className="vote-progress" aria-hidden="true">
-            {Array.from({ length: total }, (_, i) => (
-              <b key={i} className={i < done ? "is-done" : undefined} />
-            ))}
+        <section className="vote-screen" key="menu">
+          <div className="menu">
+            {menuHead("La carte", vote.round === 2 ? "deuxième service" : "du soir")}
+            <ol className="menu-list">
+              {myCards.map(({ card, sent }) => (
+                <MenuLine
+                  key={card.position}
+                  card={card}
+                  locked={sent || sending}
+                  struck={!sent && Boolean(struck[keyOf(card)])}
+                  meta={meta(card)}
+                  prompt={render(card.prompt, card.for_player)}
+                  onStrike={(value) => setStruck((current) => ({ ...current, [keyOf(card)]: value }))}
+                />
+              ))}
+            </ol>
           </div>
 
-          <div className="vote-stack">
-            {next && <div className="vote-card is-back" aria-hidden="true" />}
-            <div
-              className="vote-card is-front"
-              data-type={top.type}
-              style={{
-                transform: `translateX(${offset}px) rotate(${offset / 18}deg)`,
-                transition: dragging ? "none" : "transform 0.32s ease",
-              }}
-              onPointerDown={onDown}
-              onPointerMove={onMove}
-              onPointerUp={onUp}
-              onPointerCancel={onUp}
-            >
-              {chip(top)}
-              <h3>{top.title}</h3>
-              <p>{render(top.prompt, top.for_player)}</p>
-              <span className="vote-stamp is-yes" style={{ opacity: Math.min(1, Math.max(0, (offset - 20) / 70)) }} aria-hidden="true">Oui</span>
-              <span className="vote-stamp is-no" style={{ opacity: Math.min(1, Math.max(0, (-offset - 20) / 70)) }} aria-hidden="true">Non</span>
-            </div>
-          </div>
-
+          <p className="vote-hint">
+            Raye du doigt ce que tu ne veux pas. Une touche efface le trait.
+          </p>
           {error && <p className="vote-error">{error}</p>}
 
-          <div className="vote-buttons">
-            <button type="button" className="vote-round is-no" disabled={sending} onClick={() => decide(false)} aria-label="Non">
-              Non
-            </button>
-            <button type="button" className="vote-round is-yes" disabled={sending} onClick={() => decide(true)} aria-label="Oui">
-              Oui
-            </button>
-          </div>
-          <p className="vote-hint">
-            {done + 1} / {total} · glisse la carte à droite pour oui, à gauche pour non.
-          </p>
+          <button type="button" className="vote-cta" disabled={sending} onClick={validate}>
+            <span>
+              {sending
+                ? "Envoi…"
+                : struckCount === 0
+                  ? "Je garde tout"
+                  : `Je valide · ${struckCount} rayée${struckCount > 1 ? "s" : ""}`}
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
         </section>
       );
     }
   }
 
   return createPortal(
-    <div className="vote-overlay" role="dialog" aria-modal="true" aria-label="Oui / Non">
+    <div className="vote-overlay" ref={overlayRef} role="dialog" aria-modal="true" aria-label="Oui / Non">
       <header className="vote-top">
         <span className="vote-brand">PROTOCOL</span>
         <span className="vote-pill">Oui / non</span>

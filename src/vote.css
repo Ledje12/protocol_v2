@@ -1,5 +1,5 @@
 /* =========================================================
-   CARTE « OUI / NON » (VoteCard.jsx)
+   CARTE « OUI / NON » (VoteCard.jsx) : la carte du soir
    ========================================================= */
 
 .vote-overlay {
@@ -17,7 +17,7 @@
   overflow-y: auto;
   color: var(--c-text);
   background:
-    radial-gradient(ellipse at 50% 38%, rgba(var(--c-accent-rgb), 0.1), transparent 62%),
+    radial-gradient(ellipse at 50% 30%, rgba(var(--c-accent-rgb), 0.08), transparent 62%),
     var(--c-bg);
   animation: voteIn 0.45s ease both;
 }
@@ -31,7 +31,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 18px 0 26px;
+  margin: 18px 0 22px;
 }
 
 .vote-brand {
@@ -41,13 +41,15 @@
   letter-spacing: 0.34em;
 }
 
+.vote-pill,
+.vote-kicker {
+  font-family: var(--font-serif);
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
 .vote-pill {
-  padding: 8px 14px;
-  border: 1px solid var(--c-line-strong);
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 15px;
   color: var(--c-text-soft);
 }
 
@@ -66,14 +68,12 @@
 }
 
 .vote-kicker {
-  margin: 0 0 14px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  margin: 0 0 12px;
+  font-size: 17px;
   color: var(--c-accent);
 }
 
-.vote-screen h2 {
+.vote-screen > h2 {
   margin: 0 0 16px;
   font-family: var(--font-serif);
   font-size: clamp(34px, 10vw, 44px);
@@ -81,7 +81,7 @@
   line-height: 1.04;
 }
 
-.vote-screen h2 em {
+.vote-screen > h2 em {
   color: #f6d3d7;
 }
 
@@ -93,7 +93,7 @@
 }
 
 .vote-note {
-  margin: 0;
+  margin: 0 0 18px;
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--c-muted);
@@ -101,9 +101,10 @@
 
 .vote-cta,
 .vote-ghost {
+  flex-shrink: 0;
   margin-top: auto;
   min-height: 56px;
-  border-radius: 18px;
+  border-radius: 999px;
   font: inherit;
   font-size: 16px;
   font-weight: 700;
@@ -114,11 +115,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 22px;
+  padding: 0 24px;
   border: 0;
   background: var(--c-accent);
-  color: #1a0710;
-  box-shadow: 0 10px 34px rgba(var(--c-accent-rgb), 0.38);
+  color: var(--c-on-accent);
+  box-shadow: 0 10px 34px rgba(var(--c-accent-rgb), 0.32);
+}
+
+.vote-cta:disabled {
+  opacity: 0.6;
 }
 
 .vote-ghost {
@@ -127,211 +132,33 @@
   color: var(--c-text);
 }
 
-/* l'éventail des cinq cartes */
-.vote-fan {
-  position: relative;
-  height: 220px;
-  margin: 14px 0 22px;
-}
-
-.vote-fan i {
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  width: 140px;
-  height: 196px;
-  margin-left: -70px;
-  border: 1px solid rgba(var(--c-accent-rgb), 0.35);
-  border-radius: 18px;
-  background: linear-gradient(160deg, #24121c, #110a0f);
-}
-
-.vote-fan i::after {
-  content: "?";
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-serif);
-  font-size: 50px;
-  font-style: italic;
-  color: rgba(var(--c-accent-rgb), 0.35);
-}
-
-.vote-fan i:nth-child(1) { transform: rotate(-16deg) translateX(-66px); }
-.vote-fan i:nth-child(2) { transform: rotate(-8deg) translateX(-34px); }
-.vote-fan i:nth-child(3) {
-  z-index: 2;
-  border-color: rgba(var(--c-accent-rgb), 0.7);
-  box-shadow: 0 0 30px rgba(var(--c-accent-rgb), 0.25);
-}
-.vote-fan i:nth-child(4) { transform: rotate(8deg) translateX(34px); }
-.vote-fan i:nth-child(5) { transform: rotate(16deg) translateX(66px); }
-
-/* le tri */
-.vote-progress {
-  display: flex;
-  gap: 6px;
-  margin: 0 0 18px;
-}
-
-.vote-progress b {
-  flex: 1;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--c-line-strong);
-}
-
-.vote-progress b.is-done {
-  background: var(--c-accent);
-}
-
-.vote-stack {
-  position: relative;
-  flex: 1;
-  min-height: 330px;
-  max-height: 440px;
-  margin: 4px 0 18px;
-}
-
-.vote-card {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 24px 22px;
-  border: 1px solid rgba(255, 214, 231, 0.16);
-  border-radius: 26px;
-  background: linear-gradient(165deg, #1f1018 0%, #120a10 100%);
-  overflow: hidden;
-}
-
-.vote-card.is-back {
-  transform: translateY(14px) scale(0.95);
-  opacity: 0.55;
-}
-
-.vote-card.is-front {
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: grab;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(var(--c-accent-rgb), 0.35);
-}
-
-.vote-chip {
-  align-self: flex-start;
-  padding: 6px 11px;
-  border: 1px solid rgba(var(--c-accent-rgb), 0.55);
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--c-accent);
-}
-
-.vote-card h3,
-.vote-match h3 {
-  margin: 20px 0 12px;
-  font-family: var(--font-serif);
-  font-size: 28px;
-  font-weight: 500;
-  line-height: 1.1;
-}
-
-.vote-card p,
-.vote-match p {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 18.5px;
-  line-height: 1.42;
-  color: var(--c-text-soft);
-}
-
-.vote-stamp {
-  position: absolute;
-  right: 26px;
-  bottom: 40px;
-  padding: 5px 12px;
-  border: 2px solid currentColor;
-  border-radius: 10px;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  transform: rotate(-12deg);
-}
-
-.vote-stamp.is-yes {
-  color: var(--c-accent);
-  text-shadow: 0 0 14px rgba(var(--c-accent-rgb), 0.7);
-  box-shadow: 0 0 18px rgba(var(--c-accent-rgb), 0.35);
-}
-
-.vote-stamp.is-no {
-  right: auto;
-  left: 26px;
-  color: var(--c-muted);
-  transform: rotate(12deg);
-}
-
-.vote-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 34px;
-}
-
-.vote-round {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  font: inherit;
-  font-size: 25px;
-  cursor: pointer;
-}
-
-.vote-round.is-no {
-  border: 1px solid var(--c-line-strong);
-  background: transparent;
-  color: var(--c-text-soft);
-}
-
-.vote-round.is-yes {
-  border: 0;
-  background: var(--c-accent);
-  color: #1a0710;
-  box-shadow: 0 10px 30px rgba(var(--c-accent-rgb), 0.4);
-}
-
-.vote-round:disabled {
-  opacity: 0.6;
-}
-
 .vote-hint,
 .vote-error {
-  margin: 14px 0 0;
+  margin: 14px 0 16px;
   text-align: center;
-  font-size: 12px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-style: italic;
   color: var(--c-muted);
 }
 
 .vote-error {
+  margin-top: 0;
   color: var(--c-accent-soft);
 }
 
-/* l'attente */
+/* l'attente : un P en Bodoni dans un cercle fin */
 .vote-seal {
   display: grid;
   place-items: center;
-  width: 116px;
-  height: 116px;
+  width: 96px;
+  height: 96px;
   margin: 40px auto 30px;
+  border: 1px solid rgba(var(--c-accent-rgb), 0.55);
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, var(--c-accent-soft), var(--c-accent) 45%, var(--c-accent-deep) 85%);
-  box-shadow: 0 0 50px rgba(var(--c-accent-rgb), 0.35);
   font-family: var(--font-serif);
-  font-size: 48px;
-  font-style: italic;
-  color: #ffffff;
+  font-size: 44px;
+  color: var(--c-accent);
 }
 
 .vote-partner {
@@ -347,11 +174,10 @@
 }
 
 .vote-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #e3c08f;
-  box-shadow: 0 0 10px #e3c08f;
+  background: var(--c-accent);
   animation: voteBreathe 1.6s ease-in-out infinite;
 }
 
@@ -359,52 +185,290 @@
   50% { opacity: 0.35; }
 }
 
-/* la révélation */
-.vote-match {
-  margin: 8px 0 20px;
-  padding: 24px 22px 26px;
-  border: 1px solid rgba(var(--c-accent-rgb), 0.6);
-  border-radius: 26px;
-  background: linear-gradient(165deg, #2a1220 0%, #140a11 100%);
-  box-shadow: 0 0 46px rgba(var(--c-accent-rgb), 0.28);
-  animation: voteMatch 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+/* ---------- le menu imprimé ---------- */
+
+.menu,
+.menu-cover {
+  position: relative;
+  border: 1px solid rgba(var(--c-duel-rgb), 0.42);
+  border-radius: 6px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(var(--c-duel-rgb), 0.07), transparent 70%),
+    linear-gradient(180deg, #17100f 0%, #0f0a0a 100%);
+  box-shadow:
+    inset 0 0 0 5px #120c0b,
+    inset 0 0 0 6px rgba(var(--c-duel-rgb), 0.22),
+    0 24px 50px rgba(0, 0, 0, 0.45);
 }
 
-@keyframes voteMatch {
-  from { opacity: 0; transform: scale(0.92); box-shadow: none; }
+.menu {
+  margin: 0 0 4px;
+  padding: 26px 24px 14px;
+}
+
+.menu-head {
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.menu-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.menu-head em {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--c-text-soft);
+}
+
+.menu-head::after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 1px;
+  margin: 16px auto 0;
+  background: rgba(var(--c-duel-rgb), 0.55);
+}
+
+.menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-item {
+  --t: var(--type, var(--c-accent));
+  position: relative;
+  padding: 16px 2px;
+  text-align: center;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.menu-item + .menu-item {
+  border-top: 1px solid rgba(var(--c-duel-rgb), 0.12);
+}
+
+.menu-item:focus-visible {
+  box-shadow: inset 0 0 0 1px rgba(var(--c-accent-rgb), 0.6);
+}
+
+.menu-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--c-muted);
+}
+
+.menu-meta em {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--t);
+}
+
+.menu-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: clamp(23px, 6.6vw, 27px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.menu-title > span {
+  position: relative;
+  display: inline-block;
+}
+
+.menu-desc {
+  margin: 0 auto;
+  max-width: 30em;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--c-text-soft);
+}
+
+.menu-meta,
+.menu-title,
+.menu-desc {
+  transition: opacity 0.35s ease;
+}
+
+/* le trait de crayon */
+.menu-stroke {
+  position: absolute;
+  top: 50%;
+  left: -8%;
+  width: 116%;
+  height: 16px;
+  margin-top: -6px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.menu-stroke path {
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+}
+
+.menu-item.is-struck .menu-title {
+  opacity: 0.42;
+}
+
+.menu-item.is-struck .menu-meta,
+.menu-item.is-struck .menu-desc {
+  opacity: 0.28;
+}
+
+.menu-item.is-locked {
+  cursor: default;
+}
+
+.menu-item.is-locked .menu-title,
+.menu-item.is-locked .menu-meta,
+.menu-item.is-locked .menu-desc {
+  opacity: 0.35;
+}
+
+/* la couverture, sur l'écran d'annonce */
+.menu-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 170px;
+  height: 232px;
+  margin: 10px auto 26px;
+  transform: rotate(-3deg);
+}
+
+.menu-cover .menu-brand {
+  padding-left: 0.34em;
+  font-family: var(--font-serif);
+  font-size: 10px;
+  letter-spacing: 0.34em;
+  color: var(--c-text-soft);
+}
+
+.menu-cover b {
+  margin-top: 26px;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.menu-cover em {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--c-duel);
+}
+
+.menu-cover::after {
+  content: "";
+  width: 30px;
+  height: 1px;
+  margin-top: 26px;
+  background: rgba(var(--c-duel-rgb), 0.55);
+}
+
+/* la révélation : les lignes rayées s'en vont, l'envie commune reste */
+.menu.is-reveal {
+  margin-bottom: 18px;
+}
+
+.menu-ghost {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 34px;
+  padding: 0;
+  overflow: hidden;
+  animation: menuGone 0.7s ease calc(0.5s + var(--i) * 0.14s) forwards;
+}
+
+.menu-ghost i {
+  position: relative;
+  align-self: center;
+  width: calc(46% + var(--i) * 7%);
+  max-width: 220px;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(var(--c-duel-rgb), 0.16);
+}
+
+.menu-ghost .menu-stroke {
+  left: 50%;
+  width: calc(54% + var(--i) * 7%);
+  max-width: 250px;
+  transform: translateX(-50%);
+}
+
+.menu.is-empty .menu-ghost {
+  animation-name: menuFade;
+}
+
+@keyframes menuGone {
+  to { height: 0; opacity: 0; }
+}
+
+@keyframes menuFade {
+  to { opacity: 0.25; }
+}
+
+.menu-item.is-chosen {
+  cursor: default;
+  animation: menuRise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.2s both;
+}
+
+@keyframes menuRise {
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
 
-.vote-ribbon {
+.menu-ribbon {
   display: block;
-  margin-bottom: 16px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #e3c08f;
+  margin-bottom: 8px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--c-duel);
 }
 
-.vote-empty {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 50px 0 30px;
-}
-
-.vote-empty i {
-  width: 44px;
-  height: 62px;
-  border: 1px solid var(--c-line-strong);
-  border-radius: 10px;
-  background: #120a10;
+.menu.is-empty {
+  margin-top: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .vote-overlay,
   .vote-screen,
-  .vote-match,
-  .vote-dot {
+  .vote-dot,
+  .menu-item.is-chosen {
     animation: none;
+  }
+
+  .menu-ghost {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
   }
 }
 
@@ -431,171 +495,4 @@
 .vote-pick-ribbon i,
 .liked-ribbon i {
   font-style: normal;
-}
-
-/* =========================================================
-   REFONTE : sobre, la teinte du type sur la carte
-   (data-type → --type / --type-rgb, défini dans identity.css)
-   ========================================================= */
-
-.vote-pill,
-.vote-kicker,
-.vote-ribbon {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-}
-
-.vote-pill {
-  padding: 0;
-  border: 0;
-  font-size: 15px;
-  color: var(--c-text-soft);
-}
-
-.vote-kicker {
-  font-size: 17px;
-}
-
-.vote-cta,
-.vote-ghost {
-  border-radius: 999px;
-}
-
-.vote-cta {
-  color: var(--c-on-accent);
-}
-
-.vote-fan i::after {
-  content: "P";
-  font-size: 40px;
-  font-style: normal;
-  letter-spacing: 0;
-}
-
-/* la carte, teintée par son type */
-.vote-card.is-front,
-.vote-match {
-  --t: var(--type, var(--c-accent));
-  --t-rgb: var(--type-rgb, var(--c-accent-rgb));
-  border-color: rgba(var(--t-rgb), 0.38);
-  background:
-    radial-gradient(120% 70% at 0% 0%, rgba(var(--t-rgb), 0.16), transparent 60%),
-    linear-gradient(165deg, #1c1014 0%, #110a0d 100%);
-}
-
-.vote-card.is-front {
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
-}
-
-.vote-match {
-  box-shadow: 0 0 46px rgba(var(--t-rgb), 0.22);
-}
-
-.vote-card.is-back {
-  background: linear-gradient(165deg, #1a1013 0%, #100a0c 100%);
-}
-
-.vote-chip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--c-text-soft);
-}
-
-.vote-chip b {
-  font-family: var(--font-serif);
-  font-size: 19px;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--t);
-}
-
-.vote-card h3,
-.vote-match h3 {
-  font-size: clamp(28px, 8vw, 34px);
-}
-
-/* oui / non : un mot, qui apparaît avec le geste */
-.vote-stamp {
-  top: auto;
-  bottom: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  text-shadow: none;
-  font-family: var(--font-serif);
-  font-size: 34px;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  transform: none;
-  pointer-events: none;
-}
-
-.vote-stamp.is-yes {
-  right: auto;
-  left: 24px;
-  color: var(--c-accent-soft);
-  text-shadow: none;
-  box-shadow: none;
-}
-
-.vote-stamp.is-no {
-  left: auto;
-  right: 24px;
-  color: var(--c-muted);
-  transform: none;
-}
-
-.vote-buttons {
-  gap: 12px;
-}
-
-.vote-round {
-  flex: 1;
-  max-width: 170px;
-  width: auto;
-  height: 56px;
-  border-radius: 999px;
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-style: italic;
-}
-
-.vote-round.is-yes {
-  color: var(--c-on-accent);
-  box-shadow: 0 10px 30px rgba(var(--c-accent-rgb), 0.3);
-}
-
-/* l'attente : un P en Bodoni dans un cercle fin */
-.vote-seal {
-  width: 96px;
-  height: 96px;
-  border: 1px solid rgba(var(--c-accent-rgb), 0.55);
-  background: transparent;
-  box-shadow: none;
-  font-size: 44px;
-  font-style: normal;
-  color: var(--c-accent);
-}
-
-.vote-dot {
-  background: var(--c-accent);
-  box-shadow: none;
-}
-
-.vote-ribbon {
-  font-size: 16px;
-  color: var(--c-duel);
 }
