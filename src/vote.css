@@ -432,3 +432,262 @@
 .liked-ribbon i {
   font-style: normal;
 }
+
+/* =========================================================
+   REFONTE : cartes pleines, teintées par type (data-type →
+   --type / --type-rgb, identity.css), sans néon ; l'envie
+   commune se retourne.
+   ========================================================= */
+
+.vote-pill,
+.vote-kicker,
+.vote-ribbon {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.vote-pill {
+  padding: 0;
+  border: 0;
+  font-size: 15px;
+  color: var(--c-text-soft);
+}
+
+.vote-kicker {
+  font-size: 17px;
+}
+
+.vote-cta,
+.vote-ghost {
+  border-radius: 999px;
+}
+
+.vote-cta {
+  padding: 0 24px;
+  color: var(--c-on-accent);
+  box-shadow: none;
+}
+
+/* le dos des cartes : double filet doré, un P au centre */
+.vote-fan i,
+.vote-back {
+  border: 1px solid rgba(var(--c-duel-rgb), 0.4);
+  background:
+    radial-gradient(90% 60% at 50% 50%, rgba(var(--c-accent-rgb), 0.14), transparent 70%),
+    linear-gradient(165deg, #1d1115 0%, #110a0d 100%);
+  box-shadow:
+    inset 0 0 0 7px #140c0f,
+    inset 0 0 0 8px rgba(var(--c-duel-rgb), 0.3);
+}
+
+.vote-fan i::after,
+.vote-back::after {
+  content: "P";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 44px;
+  font-style: normal;
+  color: rgba(var(--c-duel-rgb), 0.6);
+}
+
+.vote-fan i:nth-child(3) {
+  border-color: rgba(var(--c-duel-rgb), 0.6);
+  box-shadow:
+    inset 0 0 0 7px #140c0f,
+    inset 0 0 0 8px rgba(var(--c-duel-rgb), 0.45),
+    0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+.vote-fan i:not(:nth-child(3))::after {
+  content: none;
+}
+
+/* la carte : pleine, teintée par son type */
+.vote-card.is-front,
+.vote-match {
+  --t: var(--type, var(--c-accent));
+  --t-rgb: var(--type-rgb, var(--c-accent-rgb));
+  justify-content: space-between;
+  padding: 24px 24px 22px;
+  text-align: center;
+  border: 1px solid rgba(var(--t-rgb), 0.4);
+  background:
+    radial-gradient(110% 55% at 50% 0%, rgba(var(--t-rgb), 0.22), transparent 70%),
+    radial-gradient(90% 50% at 50% 100%, rgba(var(--t-rgb), 0.1), transparent 70%),
+    linear-gradient(170deg, #1d1015 0%, #100a0d 100%);
+}
+
+.vote-card.is-front {
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+}
+
+.vote-card.is-back {
+  background: linear-gradient(170deg, #1a1013 0%, #0f0a0c 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.vote-type {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-style: italic;
+  color: var(--t);
+}
+
+.vote-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  padding: 10px 0;
+}
+
+.vote-card .vote-body h3,
+.vote-match .vote-body h3 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 9vw, 40px);
+  line-height: 1.08;
+}
+
+.vote-card .vote-body p,
+.vote-match .vote-body p {
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.vote-for {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--c-muted);
+}
+
+/* oui / non : un mot qui apparaît avec le geste, du côté qui reste
+   à l'écran (la carte part à droite : « oui » à gauche) */
+.vote-stamp {
+  top: 50%;
+  bottom: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+  font-family: var(--font-serif);
+  font-size: 72px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.vote-stamp.is-yes,
+.vote-stamp.is-no {
+  left: 0;
+  right: 0;
+  text-align: center;
+  text-shadow: none;
+  box-shadow: none;
+  transform: translateY(-50%);
+}
+
+.vote-stamp.is-yes {
+  color: var(--c-accent);
+}
+
+.vote-stamp.is-no {
+  color: var(--c-text-soft);
+}
+
+.vote-card.is-front .vote-body {
+  transition: opacity 0.2s ease;
+}
+
+.vote-card.is-front.is-deciding .vote-body {
+  opacity: 0.1;
+}
+
+.vote-round.is-yes {
+  color: var(--c-on-accent);
+  box-shadow: none;
+}
+
+.vote-hint {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* l'attente : un P en Bodoni dans un cercle fin */
+.vote-seal {
+  width: 96px;
+  height: 96px;
+  border: 1px solid rgba(var(--c-accent-rgb), 0.55);
+  background: transparent;
+  box-shadow: none;
+  font-size: 44px;
+  font-style: normal;
+  color: var(--c-accent);
+}
+
+.vote-dot {
+  background: var(--c-accent);
+  box-shadow: none;
+}
+
+/* l'envie commune : la carte arrive de dos et se retourne */
+.vote-flip {
+  perspective: 1400px;
+  margin: 6px 0 18px;
+}
+
+.vote-flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  animation: voteFlip 1.1s cubic-bezier(0.3, 0.7, 0.2, 1) 0.5s both;
+}
+
+.vote-flip-inner > * {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.vote-back {
+  position: relative;
+  border-radius: 26px;
+  transform: rotateY(180deg);
+}
+
+.vote-match {
+  display: flex;
+  flex-direction: column;
+  min-height: 360px;
+  margin: 0;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  animation: none;
+}
+
+@keyframes voteFlip {
+  from { transform: rotateY(-180deg) scale(0.86); }
+  to { transform: none; }
+}
+
+.vote-ribbon {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--c-duel);
+  animation: voteIn 0.6s ease 1.4s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vote-flip-inner,
+  .vote-ribbon {
+    animation: none;
+  }
+}
