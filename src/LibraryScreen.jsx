@@ -258,10 +258,61 @@ export default function LibraryScreen({
     setSelectedStyle,
   ] = useState(savedView.style || null);
 
+  /* La catégorie ouverte vit dans l'historique du navigateur : le
+     swipe retour (ou le bouton retour) ramène à la liste des
+     catégories au lieu de quitter la bibliothèque. */
   const [
     selectedCategory,
     setSelectedCategory,
-  ] = useState(savedView.category || null);
+  ] = useState(() => window.history.state?.libCat || null);
+
+  const openCategory = (name) => {
+    window.history.pushState(
+      { ...(window.history.state || {}), libCat: name },
+      "",
+      window.location.href
+    );
+    setSelectedCategory(name);
+    window.scrollTo(0, 0);
+  };
+
+  const closeCategory = () => {
+    if (window.history.state?.libCat) {
+      window.history.back();
+    } else {
+      setSelectedCategory(null);
+    }
+  };
+
+  useEffect(() => {
+    const onPop = () => {
+      setSelectedCategory(window.history.state?.libCat || null);
+      window.scrollTo(0, 0);
+    };
+
+    // nouvel appui sur « Cartes » : retour à la bibliothèque de départ
+    const onReselect = (event) => {
+      if (event.detail !== "library") {
+        return;
+      }
+
+      setSearch("");
+
+      if (window.history.state?.libCat) {
+        window.history.back();
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("protocol:tab-reselect", onReselect);
+
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("protocol:tab-reselect", onReselect);
+    };
+  }, []);
 
   // mes avis (🔥 👍 👎), affichés dans la liste
   const [ratings, setRatings] =
@@ -332,7 +383,6 @@ export default function LibraryScreen({
           types: selectedTypes,
           intensities: selectedIntensities,
           style: selectedStyle,
-          category: selectedCategory,
         })
       );
     } catch {
@@ -343,7 +393,6 @@ export default function LibraryScreen({
     selectedTypes,
     selectedIntensities,
     selectedStyle,
-    selectedCategory,
   ]);
 
   useEffect(() => {
@@ -960,7 +1009,7 @@ export default function LibraryScreen({
               <button
                 type="button"
                 className="library-category-back"
-                onClick={() => setSelectedCategory(null)}
+                onClick={closeCategory}
               >
                 <span aria-hidden="true">←</span>
                 {" "}Toutes les catégories
@@ -1072,8 +1121,7 @@ export default function LibraryScreen({
                   key={category.name}
                   count={category.count}
                   onOpen={() => {
-                    setSelectedCategory(PHOTO_CATEGORY);
-                    window.scrollTo(0, 0);
+                    openCategory(PHOTO_CATEGORY);
                   }}
                 />
               ) : (
@@ -1082,8 +1130,7 @@ export default function LibraryScreen({
                   type="button"
                   className="library-category"
                   onClick={() => {
-                    setSelectedCategory(category.name);
-                    window.scrollTo(0, 0);
+                    openCategory(category.name);
                   }}
                 >
                   <span className="library-category-name">

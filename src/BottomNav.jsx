@@ -55,6 +55,10 @@ export default function BottomNav({ active, navigate, userId }) {
           onClick={() => {
             if (tab.key !== active) {
               navigate(tab.path);
+            } else {
+              window.dispatchEvent(
+                new CustomEvent("protocol:tab-reselect", { detail: tab.key })
+              );
             }
           }}
         >
