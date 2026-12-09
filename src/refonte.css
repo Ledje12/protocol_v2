@@ -1229,3 +1229,26 @@
 .play-page .play-bottom {
   padding-bottom: 0 !important;
 }
+
+/* ACCUEIL SANS COUPLE : le bloc d'association suit le titre en bas de
+   l'écran (sa marge automatique laissait « Ce soir » collé en haut,
+   par-dessus la marque PROTOCOL) */
+.protocol-home-hero-content > .pairing-panel {
+  margin-top: 28px;
+}
+
+/* RÉGLAGES : « Supprimer mon compte » est encadré ; la règle des lignes
+   (sans marge latérale) collait son texte au cadre */
+.settings-danger-zone .settings-row {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  border-radius: var(--r-card) !important;
+}
+
+/* MESSAGES : la conversation défile sous l'encadré du défi à distance ;
+   un fondu en haut évite une bulle coupée net */
+.messages-thread {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+  padding-top: 28px;
+}
