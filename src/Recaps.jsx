@@ -6,6 +6,7 @@ import { BackIcon } from "./ScreenHeader.jsx";
 import { SettingsSheet } from "./SettingsParts.jsx";
 import FeedbackSheet from "./FeedbackSheet.jsx";
 import { levelForIntensity } from "./gameConstants.js";
+import EmptyState from "./EmptyState.jsx";
 
 /* « Nos soirées » : le souvenir de chaque partie terminée.
    Le bloc « Votre soirée » en fin de partie, et l'écran qui les
@@ -313,10 +314,9 @@ export default function RecapsScreen({ supabase, onBack }) {
         {error && <p className="recaps-status is-error">{error}</p>}
 
         {recaps?.length === 0 && !error && (
-          <div className="recaps-empty">
-            <span className="protocol-diamond" aria-hidden="true" />
-            <p>Votre première soirée s’inscrira ici à la fin de votre prochaine partie.</p>
-          </div>
+          <EmptyState title="Pas encore de soirée.">
+            Votre première soirée s’inscrira ici à la fin de votre prochaine partie.
+          </EmptyState>
         )}
 
         {recaps?.length > 0 && (

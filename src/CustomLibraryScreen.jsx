@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BackIcon } from "./ScreenHeader.jsx";
 import { INTENSITY_FOR_RANK, INTENSITY_LEVELS, levelForIntensity, levelRank } from "./gameConstants.js";
 import { humanError } from "./networkError.js";
+import EmptyState from "./EmptyState.jsx";
 
 /* =========================================================
    CUSTOM LIBRARY
@@ -910,26 +911,9 @@ import { humanError } from "./networkError.js";
             coupleId &&
             cards.length === 0 && (
 
-              <section className="settings-card">
-
-                <div className="settings-card-heading">
-
-                  <span className="settings-card-eyebrow">
-                    CARTES PERSONNELLES
-                  </span>
-
-                  <h2>
-                    Rien ici pour l’instant.
-                  </h2>
-
-                </div>
-
-                <p className="settings-card-copy">
-                  Vos futures actions,
-                  vérités et duels apparaîtront ici.
-                </p>
-
-              </section>
+              <EmptyState title="Rien ici pour l’instant.">
+                Vos futures actions, vérités et duels apparaîtront ici.
+              </EmptyState>
 
             )}
 
