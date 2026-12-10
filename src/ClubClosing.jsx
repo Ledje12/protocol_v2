@@ -42,7 +42,7 @@ export default function ClubClosing({ gameId }) {
     } catch {
       // sans stockage : la fermeture se rejouera, sans gravité
     }
-    const timer = window.setTimeout(() => setPhase("leaving"), 6200);
+    const timer = window.setTimeout(() => setPhase("leaving"), 4200);
     return () => window.clearTimeout(timer);
   }, [phase, gameId]);
 
