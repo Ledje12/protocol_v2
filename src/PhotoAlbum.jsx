@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { SettingsSheet } from "./SettingsParts.jsx";
+import EmptyState from "./EmptyState.jsx";
 import {
   deletePhoto,
   getAlbumKeyInfo,
@@ -297,13 +298,9 @@ export function AlbumGrid({ supabase, albumKey, refreshKey, onOpen, onLocked }) 
   return (
     <div className="album">
       {photos.length === 0 ? (
-        <div className="messages-empty">
-          <span className="messages-empty-mark">
-            <span className="protocol-diamond" aria-hidden="true" />
-          </span>
-          <strong>Aucune photo pour l’instant.</strong>
-          <p>L’appareil photo de la conversation en envoie une, chiffrée.</p>
-        </div>
+        <EmptyState title="Aucune photo pour l’instant.">
+          L’appareil photo de la conversation en envoie une, chiffrée.
+        </EmptyState>
       ) : (
         <div className="album-grid">
           {photos.map((photo) => (

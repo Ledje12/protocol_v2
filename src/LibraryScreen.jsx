@@ -16,6 +16,7 @@ import { fillNames } from "./personalise.js";
 import { INTENSITY_LEVELS, levelForIntensity, levelRank } from "./gameConstants.js";
 import { humanError } from "./networkError.js";
 import { cardToyBanner, toyAvailable, useLovenseToys } from "./lovense.jsx";
+import EmptyState from "./EmptyState.jsx";
 
 
 /* =========================================================
@@ -1071,25 +1072,24 @@ export default function LibraryScreen({
           !error &&
           visibleCards.length === 0 && (
 
-            <div className="library-empty">
-
-              <span className="library-empty-symbol">
-                <span className="protocol-diamond" aria-hidden="true" />
-              </span>
-
-              <p>
-                {selectedCategory === FAVORITES_CATEGORY &&
-                !isSearching &&
-                favorites?.size === 0
-                  ? "Pas encore de favoris. Une carte notée 🔥 par vous deux pendant une partie viendra se ranger ici."
-                  : selectedCategory === MY_FIRE_CATEGORY &&
-                    !isSearching &&
-                    !Object.values(ratings).includes("fire")
-                    ? "Pas encore de 🔥. Les cartes que tu notes 🔥, en partie ou depuis la bibliothèque, viendront se ranger ici. Personne d’autre ne les voit."
-                    : "Aucune carte ne correspond à ces filtres."}
-              </p>
-
-            </div>
+            selectedCategory === FAVORITES_CATEGORY &&
+            !isSearching &&
+            favorites?.size === 0 ? (
+              <EmptyState title="Pas encore de favoris.">
+                Une carte notée 🔥 par vous deux pendant une partie viendra se ranger ici.
+              </EmptyState>
+            ) : selectedCategory === MY_FIRE_CATEGORY &&
+              !isSearching &&
+              !Object.values(ratings).includes("fire") ? (
+              <EmptyState title="Pas encore de 🔥.">
+                Les cartes que tu notes 🔥, en partie ou depuis la bibliothèque,
+                viendront se ranger ici. Personne d’autre ne les voit.
+              </EmptyState>
+            ) : (
+              <EmptyState title="Aucune carte.">
+                Aucune carte ne correspond à ces filtres.
+              </EmptyState>
+            )
 
           )}
 

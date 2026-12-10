@@ -6,6 +6,7 @@ import { humanError } from "./networkError.js";
 import { LovenseRemote, useLovenseToys } from "./lovense.jsx";
 import { fillNames } from "./personalise.js";
 import { BackIcon } from "./ScreenHeader.jsx";
+import EmptyState from "./EmptyState.jsx";
 
 /* Calendrier de l'Avent : un défi par jour, du 1er au 24 décembre.
    Les cases se dévoilent côté serveur (get_protocol_advent) : avant
@@ -350,7 +351,9 @@ export default function AdventScreen({ supabase, profile, couple, onBack }) {
         {loadError && <p className="recaps-status is-error">{loadError}</p>}
 
         {advent && doors.length === 0 && (
-          <p className="recaps-status">Les défis arrivent bientôt.</p>
+          <EmptyState title="Les défis arrivent bientôt.">
+            Le calendrier se prépare : revenez un peu plus tard.
+          </EmptyState>
         )}
 
         {doors.length > 0 && (

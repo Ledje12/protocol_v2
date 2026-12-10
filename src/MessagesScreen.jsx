@@ -21,6 +21,7 @@ import CameraIcon from "./CameraIcon.jsx";
 import { humanError } from "./networkError.js";
 import { MusicNote, PLAYLIST_URL, hasPlaylist } from "./music.jsx";
 import { sendSignal } from "./signals.js";
+import EmptyState from "./EmptyState.jsx";
 
 // PROTOCOL private messaging
 
@@ -826,22 +827,9 @@ export default function MessagesScreen({
           !loading &&
           !error &&
           messages.length === 0 && (
-            <div className="messages-empty">
-              <span className="messages-empty-mark">
-                <span className="protocol-diamond" aria-hidden="true" />
-              </span>
-
-              <strong>
-                Rien ici pour
-                l’instant.
-              </strong>
-
-              <p>
-                Le premier mot
-                donne souvent
-                le ton.
-              </p>
-            </div>
+            <EmptyState title="Rien ici pour l’instant." className="messages-empty">
+              Le premier mot donne souvent le ton.
+            </EmptyState>
           )}
 
         {tab === "chat" &&

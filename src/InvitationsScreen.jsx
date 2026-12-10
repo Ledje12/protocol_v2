@@ -7,6 +7,7 @@ import { formatRelativeTime } from "./formatTime.js";
 import { markInboxSeen } from "./unread.js";
 import { BackIcon } from "./ScreenHeader.jsx";
 import { deName } from "./personalise.js";
+import EmptyState from "./EmptyState.jsx";
 
 
 
@@ -610,22 +611,9 @@ export default function InvitationsScreen({
         ) : invitations.length === 0 &&
           signals.length === 0 ? (
 
-          <div className="invitations-empty">
-
-            <span>
-              <span className="protocol-diamond" aria-hidden="true" />
-            </span>
-
-            <strong>
-              Rien pour le moment.
-            </strong>
-
-            <p>
-              Les cartes échangées avec ton partenaire
-              apparaîtront ici.
-            </p>
-
-          </div>
+          <EmptyState title="Rien pour le moment.">
+            Les cartes échangées avec ton partenaire apparaîtront ici.
+          </EmptyState>
 
         ) : (
 
