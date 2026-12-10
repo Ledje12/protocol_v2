@@ -1310,3 +1310,14 @@
 .final-wow-screen .recap-highlights { margin-top: 0; }
 .final-wow-screen .final-afterglow { margin-top: 4px; }
 .final-wow-screen .final-wow-actions { margin-top: 0; }
+/* SALLE D'ATTENTE : une fois à deux, la confirmation passe au second
+   plan (un seul grand titre, « Prêt à jouer ? »), sans vide entre les
+   deux ; le point « connectés » est vert, pas rouge */
+.lobby-headline.is-done { font-size: 22px; line-height: 1.2; }
+.lobby.is-connected .ready-area { margin-top: 40px; }
+.status.connected .orb { background: #5fcf8f; box-shadow: 0 0 10px rgba(95, 207, 143, 0.55); }
+/* REJOINDRE : bordure neutre pendant la saisie, accent quand le code est
+   complet, rouge seulement en cas d'erreur */
+.join-form input:focus { border-color: rgba(var(--c-text-rgb), 0.22); box-shadow: none; }
+.join-form input.is-complete { border-color: rgba(var(--c-accent-rgb), 0.58); }
+.join-form input.is-invalid { border-color: var(--c-danger); }

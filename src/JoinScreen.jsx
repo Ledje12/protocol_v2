@@ -102,7 +102,7 @@ export default function JoinScreen({ navigate }) {
 
       <ScreenHeader
         onBack={() => navigate("/")}
-        subtitle="Nouvelle partie"
+        subtitle="Partie à deux"
       />
 
       <section className="join">
@@ -129,6 +129,9 @@ export default function JoinScreen({ navigate }) {
           onSubmit={joinGame}
         >
           <input
+            className={
+              error ? "is-invalid" : code.length === 6 ? "is-complete" : ""
+            }
             value={code}
             onChange={(event) => {
               setCode(

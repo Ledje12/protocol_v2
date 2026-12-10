@@ -302,7 +302,7 @@ export default function LobbyScreen({
       </span>
       </header>
 
-      <section className="lobby">
+      <section className={connected ? "lobby is-connected" : "lobby"}>
         <div className="code-card">
           {/* les téléphones sont associés : l'autre voit la partie sur son
               accueil. Le code ne sert plus qu'en secours, en petit. */}
@@ -310,7 +310,7 @@ export default function LobbyScreen({
             {connected ? "VOUS ÊTES DEUX" : "LA PARTIE EST LANCÉE"}
           </p>
 
-          <p className="lobby-headline">
+          <p className={connected ? "lobby-headline is-done" : "lobby-headline"}>
             {connected
               ? playerNumber === 1
                 ? `${partnerName || "Ton partenaire"} a rejoint la partie.`
