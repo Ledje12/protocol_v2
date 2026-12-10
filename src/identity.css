@@ -2935,7 +2935,8 @@ button.secondary {
 
 /* politique de confidentialité : les trois engagements en tête */
 .protocol-legal-brief {
-  margin: 8px 0 28px;
+  /* même marge latérale que le texte de la page (il touchait les bords) */
+  margin: 8px max(var(--gutter), env(safe-area-inset-left)) 28px;
   padding: 18px 20px;
   border: 1px solid var(--c-line);
   border-radius: var(--r-card);
