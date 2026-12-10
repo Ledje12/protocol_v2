@@ -248,7 +248,8 @@ export default function PairingPanel({
             className="secondary"
             onClick={() => setMode("join")}
           >
-            J’ai déjà un code
+            <span>J’ai déjà un code</span>
+            <span>→</span>
           </button>
         </div>
       )}

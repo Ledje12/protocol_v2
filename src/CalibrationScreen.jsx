@@ -334,10 +334,6 @@ export default function CalibrationScreen({
                 </div>
 
                 <div className="protocol-opening-title">
-                  <span className="protocol-opening-small">
-                    CE SOIR
-                  </span>
-
                   <h1>
                     Ne cherchez pas
                     <br />

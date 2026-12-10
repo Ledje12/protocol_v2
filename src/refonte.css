@@ -1321,3 +1321,18 @@
 .join-form input:focus { border-color: rgba(var(--c-text-rgb), 0.22); box-shadow: none; }
 .join-form input.is-complete { border-color: rgba(var(--c-accent-rgb), 0.58); }
 .join-form input.is-invalid { border-color: var(--c-danger); }
+/* DÉTAILS (audit 17 Pro Max) */
+/* calibration : la phrase sous chaque intensité se lit enfin */
+.calibration-option strong { font-size: 15px; }
+.calibration-option p { margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--c-text-soft); }
+/* appairage : les deux boutons alignés de la même façon (texte à gauche,
+   flèche à droite) */
+.pairing-panel .secondary { justify-content: space-between; }
+/* invitations : chaque carte teintée par son type, comme dans la
+   bibliothèque */
+.invitation-item {
+  border-color: rgba(var(--inv-accent, var(--c-accent-rgb)), 0.26);
+  background:
+    radial-gradient(110% 70% at 0% 0%, rgba(var(--inv-accent, var(--c-accent-rgb)), 0.13), transparent 65%),
+    var(--c-surface);
+}
