@@ -111,7 +111,20 @@ async function loadRecaps(supabase, gameId = null) {
    FIN DE PARTIE : « Votre soirée »
    --------------------------------------------------------- */
 
-export function GameRecapHighlights({ supabase, gameId, finishedAt }) {
+function RecapFigures({ figures }) {
+  return (
+    <div className="recap-figures">
+      {figures.map((figure) => (
+        <div key={figure.label}>
+          <strong>{figure.value}</strong>
+          <span>{figure.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function GameRecapHighlights({ supabase, gameId, finishedAt, extraFigures = [] }) {
   const [recap, setRecap] = useState(null);
   const [showCards, setShowCards] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -146,35 +159,34 @@ export function GameRecapHighlights({ supabase, gameId, finishedAt }) {
     };
   }, [supabase, gameId, finishedAt]);
 
+  // les chiffres de la partie (duels, scènes, cartes scellées) restent
+  // affichés même sans soirée enregistrée
   if (!recap) {
-    return null;
+    return extraFigures.length > 0 ? (
+      <section className="recap-highlights">
+        <p className="recap-kicker">VOTRE SOIRÉE</p>
+        <RecapFigures figures={extraFigures} />
+      </section>
+    ) : null;
   }
 
   const duration = formatDuration(recap.started_at, recap.finished_at);
   const favorites = favoritesOf(recap);
+  const figures = [
+    duration && { value: duration, label: "de jeu" },
+    { value: doneCount(recap), label: "défis relevés" },
+    favorites.length > 0 && {
+      value: favorites.length,
+      label: `coup${favorites.length > 1 ? "s" : ""} de cœur`,
+    },
+    ...extraFigures,
+  ].filter(Boolean);
 
   return (
     <section className="recap-highlights">
       <p className="recap-kicker">VOTRE SOIRÉE</p>
 
-      <div className="recap-figures">
-        {duration && (
-          <div>
-            <strong>{duration}</strong>
-            <span>de jeu</span>
-          </div>
-        )}
-        <div>
-          <strong>{doneCount(recap)}</strong>
-          <span>défis relevés</span>
-        </div>
-        {favorites.length > 0 && (
-          <div>
-            <strong>{favorites.length}</strong>
-            <span>coup{favorites.length > 1 ? "s" : ""} de cœur</span>
-          </div>
-        )}
-      </div>
+      <RecapFigures figures={figures} />
 
       {favorites.length > 0 && (
         <ul className="recap-favorites">

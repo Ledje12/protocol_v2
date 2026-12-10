@@ -1303,3 +1303,10 @@
 /* MESSAGES : une invitation de défi photo occupe déjà la place,
    l'état vide ne s'empile pas dessous (il passait sous la saisie) */
 .photo-day ~ .messages-empty { display: none; }
+/* FIN DE PARTIE : tous les chiffres dans « Votre soirée », espacements
+   resserrés pour que « Rejouer ensemble » tienne dans l'écran */
+.recap-figures { row-gap: 14px; }
+.final-wow-screen .final-reveal { padding-top: 12px; margin-bottom: 0; }
+.final-wow-screen .recap-highlights { margin-top: 0; }
+.final-wow-screen .final-afterglow { margin-top: 4px; }
+.final-wow-screen .final-wow-actions { margin-top: 0; }
