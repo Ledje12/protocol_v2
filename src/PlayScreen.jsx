@@ -32,6 +32,29 @@ export default function PlayScreen({
   const [finalStats, setFinalStats] =
     useState(null);
 
+  const sealedSummary = useSealedSummary(
+    supabase,
+    code,
+    Boolean(finalStats)
+  );
+
+  // fin de partie : tous les chiffres dans le bloc « Votre soirée »
+  const plural = (n, one, many) => (n === 1 ? one : many);
+  const finalFigures = [
+    finalStats && {
+      value: finalStats.duels,
+      label: plural(finalStats.duels, "duel", "duels"),
+    },
+    finalStats && {
+      value: finalStats.scenes,
+      label: plural(finalStats.scenes, "scène", "scènes"),
+    },
+    sealedSummary && {
+      value: `${sealedSummary.accepted}/${sealedSummary.offered}`,
+      label: "scellées acceptées",
+    },
+  ].filter(Boolean);
+
   // carte de fin : la même pour les deux joueurs (choisie à partir du code)
   const [closingCard, setClosingCard] =
     useState(null);
@@ -2076,35 +2099,6 @@ async function handleSceneRead() {
 
 
             {/* =====================================
-                SESSION SUMMARY
-                ===================================== */}
-
-            {finalStats && (
-              <div className="final-session-summary">
-
-                <span>
-                  {finalStats.duels}{" "}
-                  {finalStats.duels === 1
-                    ? "DUEL"
-                    : "DUELS"}
-                </span>
-
-                <span className="final-session-dot">
-                  ·
-                </span>
-
-                <span>
-                  {finalStats.scenes}{" "}
-                  {finalStats.scenes === 1
-                    ? "SCÈNE"
-                    : "SCÈNES"}
-                </span>
-
-              </div>
-            )}
-
-
-            {/* =====================================
                 VOTRE SOIRÉE (gardée dans Nos soirées)
                 ===================================== */}
 
@@ -2112,9 +2106,8 @@ async function handleSceneRead() {
               supabase={supabase}
               gameId={game.id}
               finishedAt={game.finished_at}
+              extraFigures={finalFigures}
             />
-
-            <SealedSummary supabase={supabase} code={code} />
 
             <ClubClosing gameId={game.id} />
 
@@ -3517,10 +3510,13 @@ async function handleSceneRead() {
 
 
 /* Fin de partie : combien de cartes scellées acceptées */
-function SealedSummary({ supabase, code }) {
+function useSealedSummary(supabase, code, enabled) {
   const [summary, setSummary] = useState(null);
 
   useEffect(() => {
+    if (!enabled) {
+      return undefined;
+    }
     let active = true;
     supabase
       .rpc("get_protocol_sealed_summary", { p_game_code: code })
@@ -3533,16 +3529,7 @@ function SealedSummary({ supabase, code }) {
     return () => {
       active = false;
     };
-  }, [supabase, code]);
+  }, [supabase, code, enabled]);
 
-  if (!summary?.offered) {
-    return null;
-  }
-
-  return (
-    <p className="sealed-summary">
-      <strong>{summary.accepted} sur {summary.offered}</strong>
-      cartes scellées acceptées
-    </p>
-  );
+  return summary?.offered ? summary : null;
 }
