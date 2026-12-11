@@ -1336,3 +1336,34 @@
     radial-gradient(110% 70% at 0% 0%, rgba(var(--inv-accent, var(--c-accent-rgb)), 0.13), transparent 65%),
     var(--c-surface);
 }
+/* CONNEXION : case « J'ai 18 ans ou plus » aux couleurs de l'app (la case
+   native d'iOS restait blanche sur le fond sombre). Le ✓ est une image
+   SVG : Safari n'affiche pas ::after sur une case à cocher. */
+.protocol-auth-form .protocol-auth-consent input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid rgba(var(--c-accent-rgb), 0.55);
+  border-radius: 7px;
+  background: var(--c-surface-2) center / 14px 14px no-repeat;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.protocol-auth-form .protocol-auth-consent input[type="checkbox"]:checked {
+  border-color: var(--c-accent);
+  background-color: var(--c-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.protocol-auth-form .protocol-auth-consent input[type="checkbox"]:focus-visible {
+  outline: 2px solid rgba(var(--c-accent-rgb), 0.6);
+  outline-offset: 2px;
+}
+/* SURTITRES : à la même hauteur sous l'en-tête (60 px, comme Réglages,
+   Avent, Soirées, Cartes perso) sur Invitations, Cartes et Confidentialité */
+.invitations-content { padding-top: 38px !important; }
+.library-content { padding-top: 38px !important; }
+.protocol-legal-header { margin-top: 60px !important; }
+/* MESSAGES : un peu d'air entre « Lancer un défi / Une ambiance » et le
+   bloc des défis photo */
+.photo-day { margin-top: 14px; }
